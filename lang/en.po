@@ -1,0 +1,321 @@
+# English text of ATIÉRA: Night Shift.
+# msgid = the original Filipino line in the code, msgstr = what English players see.
+# To add another language, copy this file (e.g. ja.po), translate each msgstr, and add it to Settings.LANGS.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "GAGAWIN"
+msgstr "OBJECTIVE"
+
+msgid "Simulan ang shift"
+msgstr "Start your shift"
+
+msgid "Lumabas"
+msgstr "Quit"
+
+msgid "Mas maganda kung naka-headphones at patay ang ilaw."
+msgstr "Best with headphones on and the lights off."
+
+msgid "Naka-pause"
+msgstr "Paused"
+
+msgid "Ituloy"
+msgstr "Resume"
+
+msgid "Bumalik sa title"
+msgstr "Back to title"
+
+msgid "Lumabas ng laro"
+msgstr "Quit game"
+
+msgid "Wika"
+msgstr "Language"
+
+msgid "Mababa (mabilis)"
+msgstr "Low (fast)"
+
+msgid "Katamtaman"
+msgstr "Medium"
+
+msgid "Mataas (maganda)"
+msgstr "High (best looking)"
+
+msgid "Isara"
+msgstr "Close"
+
+msgid "Ibaba"
+msgstr "Put down"
+
+msgid "Lumayo sa monitor"
+msgstr "Step away from the monitor"
+
+msgid "Palitan ang camera"
+msgstr "Switch camera"
+
+msgid "Gamitin"
+msgstr "Use"
+
+msgid "Buksan"
+msgstr "Open"
+
+msgid "Itulak"
+msgstr "Push"
+
+msgid "Lumabas sa pinto"
+msgstr "Go outside"
+
+msgid "Gamitin ang ATIÉRA system"
+msgstr "Use the ATIÉRA system"
+
+msgid "Sagutin ang telepono"
+msgstr "Answer the phone"
+
+msgid "Basahin ang endorsement"
+msgstr "Read the endorsement"
+
+msgid "Kunin ang master key card"
+msgstr "Take the master key card"
+
+msgid "Pindutin ang bell"
+msgstr "Ring the bell"
+
+msgid "Tingnan ang mga CCTV"
+msgstr "Check the CCTV"
+
+msgid "Kunin ang registration card"
+msgstr "Take the registration card"
+
+msgid "Hawakan ang E para i-on"
+msgstr "Hold E to switch on"
+
+msgid "Mag-clock in sa front desk"
+msgstr "Clock in at the front desk"
+
+msgid "Tingnan sa ATIÉRA system kung bakit walang guest sa D106"
+msgstr "Check the ATIÉRA system to see why D106 has no guest"
+
+msgid "Basahin ang endorsement ng PM shift sa mesa"
+msgstr "Read the PM shift's endorsement on the desk"
+
+msgid "Kunin ang master key card at puntahan ang D106"
+msgstr "Take the master key card and go to D106"
+
+msgid "Puntahan ang D106 sa dulo ng hallway"
+msgstr "Go to D106 at the end of the hallway"
+
+msgid "Tingnan kung may tao sa loob"
+msgstr "See if anyone is inside"
+
+msgid "Tingnan ang papel sa ibabaw ng kama"
+msgstr "Look at the paper on the bed"
+
+msgid "Sundan ang basang bakas ng paa"
+msgstr "Follow the wet footprints"
+
+msgid "Tingnan ang CCTV sa security room, sa likod ng front desk"
+msgstr "Check the CCTV in the security room, behind the front desk"
+
+msgid "Hanapin kung nasaan siya (1–4)"
+msgstr "Find out where she is (1–4)"
+
+msgid "F para sa flashlight. I-on ang main breaker sa dulo ng hallway."
+msgstr "F for flashlight. Switch on the main breaker at the end of the hallway."
+
+msgid "Bumalik sa front desk"
+msgstr "Go back to the front desk"
+
+msgid "I-check out ang D106 sa ATIÉRA system"
+msgstr "Check out D106 in the ATIÉRA system"
+
+msgid "Mag-clock out"
+msgstr "Clock out"
+
+msgid "Malakas ang ulan. Ako lang ang naka-duty hanggang umaga."
+msgstr "It's pouring outside. I'm the only one on duty until morning."
+
+msgid "Tumatawag ang… D106."
+msgstr "The call is from… D106."
+
+msgid "“Front desk, good evening po.”"
+msgstr "“Front desk, good evening.”"
+
+msgid "“…Tumutulo pa rin po.”"
+msgstr "“…It's still dripping.”"
+
+msgid "“Pakiayos naman. Hindi po ako makatulog.”"
+msgstr "“Please have it fixed. I can't sleep.”"
+
+msgid "Walang tao sa D106. Dapat walang tao sa D106."
+msgstr "There's no one in D106. There shouldn't be anyone in D106."
+
+msgid "Walang tao. Pero bukas ang TV, at basa ang sahig."
+msgstr "No one here. But the TV is on, and the floor is wet."
+
+msgid "“Hindi pa po ako nagche-check out.”"
+msgstr "“I haven't checked out yet.”"
+
+msgid "May mga basang bakas ng paa… palabas ng kuwarto."
+msgstr "Wet footprints… leading out of the room."
+
+msgid "May tao sa hallway."
+msgstr "Someone's in the hallway."
+
+msgid "Nawala siya. Papunta sa lobby."
+msgstr "She's gone. She was heading for the lobby."
+
+msgid "Security room? Pero nandito ako…"
+msgstr "The security room? But I'm in here…"
+
+msgid "Nawalan ng kuryente."
+msgstr "The power's out."
+
+msgid "Huwag mong hayaang makalapit siya. Humihinto siya kapag tinitingnan mo."
+msgstr "Don't let her get close. She stops when you look at her."
+
+msgid "“Hindi ka pa po puwedeng umuwi.”"
+msgstr "“You can't go home yet.”"
+
+msgid "“Puwede na po ba akong mag-check out?”"
+msgstr "“May I check out now?”"
+
+msgid "“Salamat po.”"
+msgstr "“Thank you.”"
+
+msgid "Umaga na. Tumigil na ang ulan."
+msgstr "Morning at last. The rain has stopped."
+
+msgid "Patay ang mga monitor."
+msgstr "The monitors are dead."
+
+msgid "Tahimik lahat ng camera."
+msgstr "All quiet on every camera."
+
+msgid "Malakas pa ang ulan. At hindi ko puwedeng iwan ang front desk."
+msgstr "It's still pouring. And I can't leave the front desk."
+
+msgid "Ayaw bumukas."
+msgstr "It won't open."
+
+msgid "Ayaw bumukas!"
+msgstr "It won't open!"
+
+msgid "Naka-lock."
+msgstr "Locked."
+
+msgid "Hindi na ako babalik doon."
+msgstr "I'm not going back in there."
+
+msgid "Kailangan ng master key card."
+msgstr "I need the master key card."
+
+msgid "Bakante ang D101. Naka-lock."
+msgstr "D101 is vacant. Locked."
+
+msgid "Tulog na si Mr. Miller."
+msgstr "Mr. Miller is asleep."
+
+msgid "Naka-lock. Tahimik sa loob."
+msgstr "Locked. It's quiet inside."
+
+msgid "May tao sa loob. Hindi ko dapat istorbohin."
+msgstr "There's a guest inside. I shouldn't disturb them."
+
+msgid "Naka-lock. Patay na ang ilaw sa loob."
+msgstr "Locked. The lights are off inside."
+
+msgid "Wakas ng unang gabi"
+msgstr "End of the first night"
+
+msgid "Oras ngayon"
+msgstr "Current time"
+
+msgid "Pumili ng kuwarto para makita ang detalye."
+msgstr "Select a room to see its details."
+
+msgid "Aalis bukas"
+msgstr "Leaves tomorrow"
+
+msgid "Aalis sa makalawa"
+msgstr "Leaves in two days"
+
+msgid "Tumutulo po ang aircon"
+msgstr "The aircon is dripping"
+
+msgid "Disyembre 23"
+msgstr "December 23"
+
+msgid "Walang check-out date"
+msgstr "No check-out date"
+
+msgid "Kagabi, 12:00 AM"
+msgstr "Last night, 12:00 AM"
+
+msgid "Hindi ma-clock out: naka-check in ka pa sa D106."
+msgstr "Can't clock out: you are still checked in to D106."
+
+msgid ""
+"NIGHT SHIFT\n"
+"round: 12 / 2 / 4\n"
+"\n"
+"D106 – huwag bebentahan"
+msgstr ""
+"NIGHT SHIFT\n"
+"rounds: 12 / 2 / 4\n"
+"\n"
+"D106 – do NOT sell"
+
+msgid ""
+"ENDORSEMENT – PM SHIFT\n"
+"\n"
+"Charles,\n"
+"\n"
+"Okay naman lahat. Apat ang occupied sa ground floor.\n"
+"\n"
+"D106 out of order pa rin, hinihintay ang parts ng aircon. Huwag bebentahan kahit fully booked.\n"
+"\n"
+"Kung tumawag ang D106, HUWAG MO NANG SAGUTIN. Sira lang daw ang linya sabi ng engineering.\n"
+"\n"
+"– Mika"
+msgstr ""
+"ENDORSEMENT – PM SHIFT\n"
+"\n"
+"Charles,\n"
+"\n"
+"All good tonight. Four rooms occupied on the ground floor.\n"
+"\n"
+"D106 is still out of order, waiting for aircon parts. Don't sell it, even if we're fully booked.\n"
+"\n"
+"If D106 calls, DO NOT ANSWER. Engineering says it's just a faulty line.\n"
+"\n"
+"– Mika"
+
+msgid ""
+"ATIÉRA HOTEL\n"
+"REGISTRATION CARD\n"
+"\n"
+"Room:  D106\n"
+"Guest:  Elena R.\n"
+"Check-in:  Disyembre 23\n"
+"Check-out:  ____________\n"
+"\n"
+"Remarks:\n"
+"Tumutulo po ang aircon.\n"
+"Pakiayos naman.\n"
+"Pakiayos naman.\n"
+"Pakiayos naman."
+msgstr ""
+"ATIÉRA HOTEL\n"
+"REGISTRATION CARD\n"
+"\n"
+"Room:  D106\n"
+"Guest:  Elena R.\n"
+"Check-in:  December 23\n"
+"Check-out:  ____________\n"
+"\n"
+"Remarks:\n"
+"The aircon is dripping.\n"
+"Please fix it.\n"
+"Please fix it.\n"
+"Please fix it."

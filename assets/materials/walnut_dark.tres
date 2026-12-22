@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/walnut_albedo.jpg" id="1_dp12e"]
+[ext_resource type="Texture2D" path="res://assets/textures/walnut_normal.png" id="2_ehgv4"]
+[ext_resource type="Texture2D" path="res://assets/textures/walnut_rough.jpg" id="3_pb5kk"]
+
+[resource]
+albedo_color = Color(0.55, 0.5, 0.48, 1)
+albedo_texture = ExtResource("1_dp12e")
+roughness_texture = ExtResource("3_pb5kk")
+normal_enabled = true
+normal_texture = ExtResource("2_ehgv4")
+uv1_scale = Vector3(0.7692308, 0.7692308, 0.7692308)
