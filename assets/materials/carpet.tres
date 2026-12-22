@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/carpet_albedo.jpg" id="1_y1x40"]
+[ext_resource type="Texture2D" path="res://assets/textures/carpet_normal.png" id="2_j6pjd"]
+[ext_resource type="Texture2D" path="res://assets/textures/carpet_rough.jpg" id="3_d377d"]
+
+[resource]
+albedo_texture = ExtResource("1_y1x40")
+metallic_specular = 0.2
+roughness_texture = ExtResource("3_d377d")
+normal_enabled = true
+normal_texture = ExtResource("2_j6pjd")
+uv1_scale = Vector3(0.9090909, 0.9090909, 0.9090909)

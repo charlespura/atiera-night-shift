@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/blackmarble_albedo.jpg" id="1_v3x3n"]
+[ext_resource type="Texture2D" path="res://assets/textures/blackmarble_rough.jpg" id="2_c7guh"]
+
+[resource]
+albedo_texture = ExtResource("1_v3x3n")
+roughness_texture = ExtResource("2_c7guh")
+uv1_scale = Vector3(0.58823526, 0.58823526, 0.58823526)

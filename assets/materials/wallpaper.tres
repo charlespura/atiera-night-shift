@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/wallpaper_albedo.jpg" id="1_e04ro"]
+[ext_resource type="Texture2D" path="res://assets/textures/wallpaper_normal.png" id="2_hpha3"]
+[ext_resource type="Texture2D" path="res://assets/textures/wallpaper_rough.jpg" id="3_qfuib"]
+
+[resource]
+albedo_texture = ExtResource("1_e04ro")
+metallic_specular = 0.3
+roughness_texture = ExtResource("3_qfuib")
+normal_enabled = true
+normal_texture = ExtResource("2_hpha3")
+uv1_scale = Vector3(0.58823526, 0.58823526, 0.58823526)

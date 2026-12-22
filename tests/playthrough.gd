@@ -1,0 +1,325 @@
+extends Node
+## Robot na naglalaro ng buong gabi gamit ang totoong galaw, tingin, E, at mouse click.
+##   godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn
+## May litrato:  idagdag ang  -- --shots=/path/ng/folder  (kailangan ng display)
+
+var main: Node
+var p: Player
+var n: Night
+var hud: HUD
+var shots := ""
+var fails := 0
+var t := 0.0
+var last_sub := ""
+var only: PackedStringArray = []
+var seen_text := {}
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shots="):
+			shots = a.trim_prefix("--shots=")
+		if a.begins_with("--lang="):
+			Settings.language = a.trim_prefix("--lang=")
+			TranslationServer.set_locale(Settings.language)
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=").split(",")
+		if a.begins_with("--quality="):
+			Settings.quality = int(a.trim_prefix("--quality="))
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	p = main.player
+	n = main.night
+	hud = main.hud
+	if shots != "":
+		RenderingServer.render_loop_enabled = false
+	play()
+
+## Kinokolekta ang lahat ng tekstong lumabas sa screen para malaman kung may kulang na salin.
+func _collect(root_: Node) -> void:
+	for c in root_.get_children():
+		if c is Label or c is Button:
+			if c.is_visible_in_tree() and c.text != "" and c.auto_translate_mode != AUTO_TRANSLATE_MODE_DISABLED:
+				seen_text[c.text] = c.tr(c.text)
+		elif c is Label3D:
+			seen_text[c.text] = c.tr(c.text)
+		_collect(c)
+
+func _check_translation() -> void:
+	# salitang Filipino lang ang mayroon; kapag lumabas ito sa English, may nakaligtaan
+	var re := RegEx.create_from_string("(?i)\\b(ang|mga|ng|sa|na|ko|ka|po|ay|hindi|walang|bukas|aalis|naka-\\w+|tingnan|buksan|gamitin|isara|kunin|lumabas|ibaba|wika|gagawin)\\b")
+	for s: String in seen_text:
+		if Settings.language == "en" and re.search(seen_text[s]):
+			fail("walang English: " + seen_text[s].left(70).replace("\n", " / "))
+		if Settings.language == "fil" and seen_text[s] != s:
+			fail("napalitan ang Filipino: " + s.left(60))
+	log_("%d teksto ang na-check sa wikang '%s'" % [seen_text.size(), Settings.language])
+
+func _process(dt: float) -> void:
+	t += dt
+	if Engine.get_process_frames() % 12 == 0:
+		_collect(main)
+	var s := hud.subtitle()
+	if s != last_sub:
+		last_sub = s
+		if s != "":
+			print("   %5.0fs  %s" % [t, tr(s)])
+
+func log_(s: String) -> void:
+	print("[%5.0fs] %s" % [t, s])
+
+func fail(s: String) -> void:
+	fails += 1
+	print("[%5.0fs] BAGSAK: %s  (nasa %s, eksena %s)" % [t, s, p.global_position.snapped(Vector3.ONE * 0.1), n.scene_name])
+
+func wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+func until(cond: Callable, what: String, limit := 60.0) -> bool:
+	var t0 := t
+	while not cond.call():
+		await get_tree().process_frame
+		if t - t0 > limit:
+			fail("hindi nangyari: " + what)
+			return false
+	return true
+
+func shot(name_: String, frames := 11) -> void:
+	if shots == "" or (not only.is_empty() and not only.has(name_.left(2))):
+		return
+	get_tree().paused = true
+	RenderingServer.render_loop_enabled = true
+	for i in frames:
+		if n.cctv.active:
+			for v in n.cctv.views:
+				v.render_target_update_mode = SubViewport.UPDATE_ONCE
+			for o in n.cctv.osds:
+				o.queue_redraw()
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(shots + "/" + name_ + ".png")
+	RenderingServer.render_loop_enabled = false
+	get_tree().paused = false
+	print("   litrato: ", name_)
+
+func walk(pts: Array, run := false) -> void:
+	for q: Vector2 in pts:
+		var goal := Vector3(q.x, 0, q.y)
+		var t0 := t
+		while true:
+			var d := goal - p.global_position
+			d.y = 0
+			if d.length() < 0.16:
+				break
+			if t - t0 > 25.0:
+				fail("naipit papunta sa %s" % q)
+				break
+			p.auto_dir = d.normalized()
+			p.auto_run = run
+			p.face(p.global_position + d.normalized() * 3.0 + Vector3.UP * 1.5)
+			await get_tree().physics_frame
+			if n.flags.has("caught"):
+				p.auto_dir = Vector3.ZERO
+				return
+	p.auto_dir = Vector3.ZERO
+	await wait(0.3)
+
+func use(id: String) -> void:
+	var it: Interactable = n.hotel.item(id)
+	p.face(it.global_position)
+	await wait(0.2)
+	if p.target != it:
+		fail("hindi maabot ang '%s' (tinatamaan: %s, enabled %s)" % [id, p.target.id if p.target else "wala", it.enabled])
+		return
+	p.auto_use = true
+	await wait(it.hold_time + 0.15)
+	p.auto_use = false
+	await wait(0.1)
+
+func click(pos_in_pms: Vector2) -> void:
+	var c: SubViewportContainer = hud.pms_view.get_parent()
+	var at := c.get_global_transform_with_canvas() * pos_in_pms
+	at = get_viewport().get_screen_transform() * at
+	for down in [true, false]:
+		var m := InputEventMouseMotion.new()
+		m.position = at
+		m.global_position = at
+		Input.parse_input_event(m)
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = at
+		e.global_position = at
+		Input.parse_input_event(e)
+		await wait(0.06)
+
+func key(k: Key) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = k
+		e.keycode = k
+		e.pressed = down
+		Input.parse_input_event(e)
+		await wait(0.05)
+
+func play() -> void:
+	await wait(2.6)
+	await shot("00_title", 16)
+	hud.start_pressed.emit()
+	await until(func() -> bool: return n.scene_name == "clock_in", "simula")
+	await wait(3.6)
+	log_("nagsimula ang shift")
+	await shot("01_lobby")
+	# pinto ng D106 nang walang card, at isang naka-lock
+	await walk([Vector2(1.9, 5.0), Vector2(1.9, 1.0), Vector2(-2.2, 1.05)])
+	await use("terminal")
+	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system")
+	await shot("02_clockin", 6)
+	await click(Vector2(640, 584))
+	if not await until(func() -> bool: return n.flags.has("clocked_in"), "clock in", 5): return done()
+	await wait(0.3)
+	await click(Vector2(740, 576))
+	if not await until(func() -> bool: return n.flags.has("open_D106"), "buksan ang D106 card", 5): return done()
+	await wait(0.3)
+	await shot("03_rooms", 6)
+	await key(KEY_ESCAPE)
+	await until(func() -> bool: return hud.overlay == "", "isara ang system", 5)
+	await wait(1.9)
+	await walk([Vector2(-2.9, 1.1)])
+	await use("note")
+	await shot("04_note", 8)
+	await key(KEY_E)
+	await until(func() -> bool: return n.hotel.item("phone").enabled, "tumunog ang telepono", 20)
+	await wait(1.6)
+	await walk([Vector2(-1.35, 1.1)])
+	p.face(n.hotel.part("Telepono").global_position)
+	await wait(0.2)
+	await shot("05_phone")
+	await use("phone")
+	await until(func() -> bool: return n.hotel.item("keycard").enabled, "key card", 30)
+	await wait(0.5)
+	await walk([Vector2(-0.4, 1.1)])
+	await use("keycard")
+	await walk([Vector2(1.9, 1.0), Vector2(4.1, 1.0), Vector2(4.1, -3.4), Vector2(4.4, -4.5)])
+	await use("door_D102")
+	await walk([Vector2(4.1, -6.5)])
+	p.face(Vector3(4.1, 1.35, -16))
+	await wait(0.4)
+	await shot("06_hallway")
+	await walk([Vector2(4.1, -12), Vector2(4.2, -17.5)])
+	await use("door_D106")
+	await wait(1.7)
+	await shot("07_door106")
+	await wait(1.0)
+	await walk([Vector2(5.6, -17.5), Vector2(6.9, -17.3)])
+	p.face(Vector3(9.3, 0.9, -18.6))
+	await wait(0.5)
+	await shot("08_d106")
+	await walk([Vector2(7.6, -17.45), Vector2(8.25, -17.5)])
+	await use("regcard")
+	await shot("09_regcard", 8)
+	await key(KEY_E)
+	await until(func() -> bool: return n.flags.has("trapped"), "sumara ang pinto", 5)
+	await until(func() -> bool: return n.scene_name == "cameras", "nakalabas sa D106", 40)
+	await walk([Vector2(6.9, -17.4), Vector2(5.6, -17.5), Vector2(4.1, -17.3), Vector2(4.1, -15.5)])
+	p.face(Vector3(4.1, 0.2, -11.5))
+	await wait(0.4)
+	await shot("10_footprints")
+	await walk([Vector2(4.1, 1.0), Vector2(4.1, 3.5), Vector2(-5.0, 3.4), Vector2(-5.05, 1.0)])
+	await use("door_Security")
+	await wait(1.3)
+	await walk([Vector2(-5.05, -0.9), Vector2(-3.55, -2.5)])
+	p.face(Vector3(-3.55, 1.4, -4.1))
+	await wait(0.4)
+	await shot("11_security")
+	await use("cctv")
+	await until(func() -> bool: return hud.overlay == "cctv", "bukas ang CCTV", 5)
+	await wait(0.6)
+	await key(KEY_2)
+	await wait(1.0)
+	await shot("12_cam2_far", 10)
+	await until(func() -> bool: return n.babae.global_position.z > -3.3, "palapit siya sa CAM 2", 30)
+	await wait(0.9)
+	await shot("13_cam2_near", 10)
+	await until(func() -> bool: return n.babae.global_position.x < 0, "lumipat sa lobby", 20)
+	await key(KEY_1)
+	await wait(0.8)
+	await shot("14_cam1", 10)
+	await until(func() -> bool: return n.cctv.osds[3].alert != "", "motion alert", 20)
+	await key(KEY_4)
+	await wait(0.8)
+	if n.cctv.osds[3].boxes().size() != 2:
+		fail("CAM 4 dapat may 2 tao, nakita: %d" % n.cctv.osds[3].boxes().size())
+	await shot("15_cam4", 10)
+	await until(func() -> bool: return n.scene_name == "blackout", "brownout", 20)
+	await wait(1.6)
+	p.toggle_torch()
+	await wait(0.3)
+	# unang subok: tumayo lang at magpahuli
+	await walk([Vector2(-5.05, -0.9), Vector2(-5.05, 3.3), Vector2(4.1, 3.3), Vector2(4.1, 0.6)])
+	p.face(Vector3(4.1, 1.3, -14))
+	await wait(0.6)
+	await shot("16_blackout")
+	await walk([Vector2(4.1, -7.5)])
+	p.face(Vector3(4.1, 1.5, 6))
+	await wait(1.7)
+	var held := n.babae.global_position
+	await shot("17_she_is_there")
+	await wait(2.0)
+	if n.babae.global_position.distance_to(held) > 0.02:
+		fail("gumalaw siya kahit tinitingnan")
+	p.face(Vector3(4.1, 1.5, -20))
+	await until(func() -> bool: return n.flags.has("caught"), "nahuli kapag nakatalikod", 25)
+	await wait(0.35)
+	await shot("18_caught")
+	log_("nahuli; susubukan ulit")
+	await until(func() -> bool: return not n.flags.has("caught") and p.can_move, "checkpoint", 15)
+	await wait(1.0)
+	p.torch.visible = true
+	await walk([Vector2(-5.05, -0.9), Vector2(-5.05, 3.3), Vector2(4.1, 3.3), Vector2(4.1, -10), Vector2(4.1, -20.4)])
+	await use("breaker")
+	await until(func() -> bool: return n.scene_name == "check_out", "bumalik ang kuryente", 15)
+	log_("naka-on ang breaker, layo niya noon: %.1f m" % n.babae.global_position.distance_to(p.global_position))
+	p.torch.visible = false
+	await wait(1.4)
+	await walk([Vector2(4.1, -4.0)])
+	p.face(Vector3(4.3, 1.2, -21))
+	await wait(0.4)
+	await shot("19_exit_sign")
+	await walk([Vector2(4.1, 1.0), Vector2(1.9, 1.0), Vector2(-1.35, 1.1)])
+	await use("phone")
+	await until(func() -> bool: return p.can_move, "pagkatapos ng tawag", 15)
+	await wait(0.4)
+	await walk([Vector2(-2.2, 1.05)])
+	await use("terminal")
+	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system", 5)
+	await click(Vector2(740, 576))
+	await wait(0.4)
+	await shot("20_checkout", 6)
+	await click(Vector2(1088, 603))
+	if not await until(func() -> bool: return n.flags.has("check_out"), "check out", 5): return done()
+	await until(func() -> bool: return hud.overlay == "", "isinara ang system", 10)
+	await wait(1.0)
+	await shot("21_counter")
+	await until(func() -> bool: return n.scene_name == "morning" and p.can_move, "umaga", 30)
+	await wait(3.0)
+	await shot("22_morning")
+	await use("terminal")
+	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system", 5)
+	await click(Vector2(416, 703))
+	await wait(1.4)
+	await shot("23_twist", 6)
+	await until(func() -> bool: return hud._card != null, "ending", 25)
+	await wait(2.6)
+	await shot("24_end", 6)
+	done()
+
+func done() -> void:
+	hud._settings_box.visible = true
+	hud._pause.visible = true
+	await wait(0.4)
+	_collect(main)
+	hud._settings_box.visible = false
+	_check_translation()
+	log_("TAPOS. Bagsak: %d" % fails)
+	get_tree().quit(1 if fails else 0)

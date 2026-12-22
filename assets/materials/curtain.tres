@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/linen_albedo.jpg" id="1_87oo0"]
+[ext_resource type="Texture2D" path="res://assets/textures/linen_normal.png" id="2_nv6pq"]
+[ext_resource type="Texture2D" path="res://assets/textures/linen_rough.jpg" id="3_o3jcv"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.2, 0.23, 0.34, 1)
+albedo_texture = ExtResource("1_87oo0")
+roughness_texture = ExtResource("3_o3jcv")
+normal_enabled = true
+normal_texture = ExtResource("2_nv6pq")
+uv1_scale = Vector3(3.3333333, 3.3333333, 3.3333333)
