@@ -103,7 +103,7 @@ save("marble", c, -gr * .8, .1 + .16 * smooth(.4, .75, smudge) + .6 * gr, 3)
 # ---------- itim na marmol para sa counter ----------
 v = .9 * vein(2.8, 95) + .35 * vein(2.2, 160)
 c = mix(col("#0c0f12"), col("#1a2024"), cl); c = mix(c, col("#b89c62"), np.clip(v, 0, 1) * .6)
-save("blackmarble", c, None, .08 + .1 * smudge)
+save("blackmarble", c, None, .2 + .12 * smudge)
 
 # ---------- plaster, vinyl, linen, tanso ----------
 p1 = noise(1.3); p2 = noise(2.4, hi=16)

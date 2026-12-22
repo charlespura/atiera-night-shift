@@ -300,7 +300,7 @@ func downlight(zone: String, pos: Vector3, e := 2.4, angle := 38.0, shadow := tr
 	fixture("Downlight", zone, pos)
 	cyl("Singsing", Vector3(0, -0.006, 0), 0.07, 0.012, "brass")
 	cyl("Glow", Vector3(0, -0.013, 0), 0.052, 0.004, "bulb")
-	spot(Vector3(0, -0.03, 0), WARM, e, 5.5, angle, shadow)
+	spot(Vector3(0, -0.03, 0), WARM, e, 5.5, angle, shadow).light_specular = 0.06
 	at = back
 
 func sconce(zone: String, pos: Vector3, roty: float, e := 1.2, shadow := false) -> void:
@@ -400,7 +400,7 @@ func door(room: String, pos: Vector3, roty: float, plate := true, locked := true
 	if plate:
 		box("Plaka", Vector3(-0.118, 1.55, -w / 2 - 0.29), Vector3(0.012, 0.13, 0.2), "brass", 0, 0.005, false)
 		box("PlakaLoob", Vector3(-0.124, 1.55, -w / 2 - 0.29), Vector3(0.006, 0.11, 0.18), "plastic_black", 0, 0.002, false)
-		label("Numero", Vector3(-0.1285, 1.55, -w / 2 - 0.29), room, 0.07, Color(0.95, 0.76, 0.42), Vector3(0, -90, 0))
+		label("Numero", Vector3(-0.1315, 1.55, -w / 2 - 0.29), room, 0.08, Color(0.95, 0.76, 0.42), Vector3(0, -90, 0))
 	use("door_" + room, "Buksan", Vector3(0, 1.05, 0), Vector3(0.34, 2.1, 0.9))
 	at = back
 
@@ -449,7 +449,7 @@ func lobby() -> void:
 		box("Arko", Vector3(x, 1.35, -0.1), Vector3(0.16, 2.7, 0.34), "walnut", 2, 0.012)
 	box("ArkoTop", Vector3(4.1, 2.69, -0.1), Vector3(2.5, 0.18, 0.34), "walnut", 2, 0.012, false)
 	box("Signage", Vector3(4.1, 2.95, 0.03), Vector3(1.3, 0.22, 0.03), "plastic_black", 0, 0.006, false)
-	label("SignText", Vector3(4.1, 2.95, 0.047), "D101 – D106", 0.13, Color(0.95, 0.76, 0.42))
+	label("SignText", Vector3(4.1, 2.95, 0.054), "D101 – D106", 0.16, Color(1.0, 0.8, 0.45)).shaded = false
 	# elevator
 	span("ElevLikod", Vector3(6.0, 0, 5.2), Vector3(6.2, 2.3, 6.7), "dark_metal")
 	for s in [-1, 1]:
@@ -521,7 +521,7 @@ func lobby() -> void:
 		var rod := cyl("Kable", p * 0.5 + Vector3(0, 0.4, 0), 0.005, 1.24, "brass", Vector3.ZERO, -1, 8)
 		rod.rotation_degrees = Vector3(0, -rad_to_deg(a), 50)
 	cyl("Tangkay", Vector3(0, 0.86, 0), 0.012, 0.3, "brass")
-	omni(Vector3(0, -0.12, 0), WARM, 2.0, 9.0, true, 0.25).light_specular = 0.12
+	omni(Vector3(0, -0.12, 0), WARM, 2.0, 9.0, true, 0.25).light_specular = 0.0
 	at = L
 	downlight("lobby", Vector3(4.1, 3.79, 1.4), 3.2, 34)
 	downlight("lobby", Vector3(-4.0, 3.79, 8.3), 2.6, 36, false)
