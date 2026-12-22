@@ -286,7 +286,11 @@ func play() -> void:
 	p.face(Vector3(4.3, 1.2, -21))
 	await wait(0.4)
 	await shot("19_exit_sign")
+	if n.babae.visible == false:
+		fail("dapat nakatayo siya sa ilalim ng EXIT sign")
 	await walk([Vector2(4.1, 1.0), Vector2(1.9, 1.0), Vector2(-1.35, 1.1)])
+	if n.flags.has("phone"):
+		fail("nasagot ang telepono kahit hindi pa hinahawakan")
 	await use("phone")
 	await until(func() -> bool: return p.can_move, "pagkatapos ng tawag", 15)
 	await wait(0.4)
@@ -307,7 +311,7 @@ func play() -> void:
 	await use("terminal")
 	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system", 5)
 	await click(Vector2(416, 703))
-	await wait(1.4)
+	await wait(3.2)
 	await shot("23_twist", 6)
 	await until(func() -> bool: return hud._card != null, "ending", 25)
 	await wait(2.6)

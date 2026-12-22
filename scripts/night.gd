@@ -80,11 +80,13 @@ func normal_lights() -> void:
 	hotel.lights("emergency", 0.0)
 	hotel.lights("sira", 0.0)
 	hotel.probes(1.0)
+	Settings.ambient = 1.0
 
 func dark() -> void:
 	for z in ["lobby", "hall", "security", "d106"]:
 		hotel.lights(z, 0.0)
-	hotel.probes(0.06)
+	hotel.probes(0.04)
+	Settings.ambient = 0.16
 
 func tv(on: bool) -> void:
 	_tv_on = on
@@ -325,6 +327,7 @@ func room_106() -> void:
 	tv(false)
 	hotel.lights("d106", 0.0)
 	hotel.probes(0.08)
+	Settings.ambient = 0.2
 	Sfx.play("power_down", -8.0)
 	hud.fear(0.8)
 	await wait(2.6)
@@ -335,6 +338,7 @@ func room_106() -> void:
 	await wait(1.9)
 	hotel.part("Bakas").visible = true
 	hotel.probes(1.0)
+	Settings.ambient = 1.0
 	hotel.flicker("d106", 0.9, 0.7)
 	Sfx.play("light_buzz", -8.0)
 	await wait(1.0)
@@ -445,6 +449,7 @@ func blackout() -> bool:
 	Sfx.stop_loop("amb_dread", 2.0)
 	hotel.lights("emergency", 0.0)
 	hotel.probes(1.0)
+	Settings.ambient = 1.0
 	var fs := hotel.fixtures("hall")
 	fs.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.z < b.global_position.z)
 	for f: LightFixture in fs:
@@ -463,6 +468,7 @@ func _caught() -> void:
 	babae.stand(player.global_position + f.normalized() * 0.62, player.global_position)
 	player.face(babae.global_position + Vector3.UP * 1.52)
 	player.torch.visible = true
+	player.torch.global_basis = player.cam.global_basis.rotated(player.cam.global_basis.x, 0.2)
 	Sfx.play("stinger", 1.0)
 	player.shake(0.045)
 	hud.fear(1.0)
@@ -478,6 +484,7 @@ func _caught() -> void:
 
 func check_out() -> void:
 	scene_name = "check_out"
+	flags.erase("phone")     # nagamit na ito sa unang tawag
 	set_clock(3, 0)
 	var r := hud.pms.room("D106")
 	r.status = "Occupied"
@@ -525,7 +532,8 @@ func check_out() -> void:
 	# nasa kabilang gilid siya ng counter
 	Sfx.stop_loop("amb_rain", 0.4)
 	Sfx.stop_loop("amb_hotel", 0.4)
-	babae.stand(Vector3(player.global_position.x, 0, 3.15), player.global_position)
+	babae.stand(Vector3(player.global_position.x, 0, 3.0), player.global_position)
+	babae.get_node("Aninag").visible = true
 	hud.can_close = true
 	hud.close_overlay()
 	player.can_move = false
@@ -536,6 +544,7 @@ func check_out() -> void:
 	hud.say("“Salamat po.”", 2.0)
 	await wait(2.8)
 	Sfx.play("stinger", -16.0, 0.6)
+	babae.get_node("Aninag").visible = false
 	hotel.flicker("lobby", 0.8, 0.0)
 	await wait(0.85)
 	babae.hide_away()
@@ -546,13 +555,25 @@ func morning() -> void:
 	scene_name = "morning"
 	set_clock(5, 58)
 	normal_lights()
-	hotel.lights("lobby", 0.45)
+	hotel.lights("lobby", 0.22)
+	hotel.lights("exit", 1.0)
 	var sun: DirectionalLight3D = hotel.part("Araw")
 	sun.visible = true
-	sun.light_energy = 1.5
+	sun.light_energy = 5.0
+	# malambot na liwanag ng langit mula sa salaming pinto
+	var sky := OmniLight3D.new()
+	sky.light_color = Color(0.78, 0.86, 1.0)
+	sky.light_energy = 2.4
+	sky.light_specular = 0.0
+	sky.omni_range = 13.0
+	sky.omni_attenuation = 0.9
+	hotel.add_child(sky)
+	sky.position = Vector3(0, 2.1, 9.0)
 	var env := world_env.environment
-	env.background_color = Color(0.62, 0.6, 0.62)
-	env.ambient_light_color = Color(0.42, 0.38, 0.36)
+	env.background_color = Color(0.95, 0.86, 0.78)
+	env.background_energy_multiplier = 1.4
+	env.ambient_light_color = Color(0.5, 0.5, 0.55)
+	Settings.ambient = 1.8
 	hotel.part("Ulan").visible = false
 	player.global_position = Vector3(-2.2, 0.02, 1.0)
 	player.face(Vector3(0.4, 1.4, 10))

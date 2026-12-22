@@ -91,7 +91,7 @@ def hair(count=3800, seg=13):
     m.visual = trimesh.visual.ColorVisuals(m, vertex_colors=(np.clip(np.c_[np.vstack(C), np.ones(len(m.vertices))], 0, 1) * 255).astype(np.uint8)); return m
 def scalp():
     """Maitim na anit para walang sumisilip na balat sa tuktok."""
-    m = trimesh.creation.icosphere(subdivisions=4); v = m.vertices * [.0865, .119, .1045] + [0, 1.548, .012]
+    m = trimesh.creation.icosphere(subdivisions=4); v = m.vertices * [.083, .114, .1] + [0, 1.548, .012]
     m.vertices = v; keep = (v[:, 1] > 1.40)[m.faces].all(axis=1); m.update_faces(keep); m.remove_unreferenced_vertices(); return mat(m, None, .5, vc=np.tile([.016, .014, .013], (len(m.vertices), 1)))
 export("babae", {"Bestida": g, "Balat": sk, "Buhok": hair(), "BuhokAnit": scalp()})
 
