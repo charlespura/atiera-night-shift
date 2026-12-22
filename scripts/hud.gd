@@ -337,7 +337,7 @@ func _build_title() -> void:
 	var grad := TextureRect.new()
 	var g := GradientTexture2D.new()
 	g.gradient = Gradient.new()
-	g.gradient.set_color(0, Color(0, 0, 0, 0.86))
+	g.gradient.set_color(0, Color(0, 0, 0, 0.96))
 	g.gradient.set_color(1, Color(0, 0, 0, 0.0))
 	g.fill_to = Vector2(0.75, 0)
 	grad.texture = g

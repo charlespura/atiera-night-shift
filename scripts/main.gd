@@ -47,6 +47,7 @@ func _vertex_colors(root: Node) -> void:
 		if m.name.begins_with("Buhok"):
 			s.cull_mode = BaseMaterial3D.CULL_DISABLED
 			s.roughness = 0.5
+			s.metallic_specular = 0.22
 		elif m.name.begins_with("Balat"):
 			s.roughness = 0.5
 			s.subsurf_scatter_enabled = true

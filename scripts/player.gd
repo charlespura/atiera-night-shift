@@ -17,6 +17,8 @@ var hold := 0.0
 var auto_dir := Vector3.ZERO
 var auto_run := false
 var auto_use := false
+## Kapag may laman, dito nakatutok ang flashlight (gamit sa jumpscare).
+var torch_aim := Vector3.ZERO
 
 var _yaw := 0.0
 var _pitch := 0.0
@@ -99,7 +101,10 @@ func _walk_feel(dt: float) -> void:
 	cam.position += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _shake
 	cam.rotation.z = lerpf(cam.rotation.z, -velocity.dot(global_basis.x) * 0.004, dt * 6.0)
 	# bahagyang nahuhuli ang flashlight sa tingin, gaya ng totoong hawak sa kamay
-	torch.global_basis = torch.global_basis.slerp(cam.global_basis, 1.0 - exp(-dt * 11.0)).orthonormalized()
+	if torch_aim != Vector3.ZERO:
+		torch.look_at(torch_aim)
+	else:
+		torch.global_basis = torch.global_basis.slerp(cam.global_basis, 1.0 - exp(-dt * 11.0)).orthonormalized()
 	if _bob - _step_at > 2.0:
 		_step_at = _bob
 		step.emit(surface())

@@ -2,11 +2,11 @@
 
 A first-person horror-mystery game set in the ATIÉRA Hotel. You are the night auditor. Room D106 is out of order, nobody has checked in there for weeks, and at 12:13 AM it calls the front desk.
 
-![Hallway](docs/screenshots/hallway.jpg)
+![Title screen](docs/screenshots/title.jpg)
 
 | | |
 | --- | --- |
-| ![Lobby](docs/screenshots/lobby.jpg) | ![CCTV with people counting](docs/screenshots/cctv.jpg) |
+| ![Hallway](docs/screenshots/hallway.jpg) | ![CCTV with people counting](docs/screenshots/cctv.jpg) |
 | ![ATIÉRA system](docs/screenshots/system.jpg) | ![Blackout](docs/screenshots/blackout.jpg) |
 
 It grew out of two of my other projects:
