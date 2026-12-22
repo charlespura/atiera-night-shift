@@ -468,7 +468,7 @@ func _caught() -> void:
 	babae.stand(player.global_position + f.normalized() * 0.62, player.global_position)
 	player.face(babae.global_position + Vector3.UP * 1.52)
 	player.torch.visible = true
-	player.torch.global_basis = player.cam.global_basis.rotated(player.cam.global_basis.x, 0.2)
+	player.torch_aim = babae.global_position + Vector3.UP * 1.5
 	Sfx.play("stinger", 1.0)
 	player.shake(0.045)
 	hud.fear(1.0)
@@ -481,6 +481,7 @@ func _caught() -> void:
 	player.global_position = Vector3(-4.2, 0.02, -2.2)
 	player.face(Vector3(-5.05, 1.3, 0))
 	player.torch.visible = false
+	player.torch_aim = Vector3.ZERO
 
 func check_out() -> void:
 	scene_name = "check_out"
