@@ -250,6 +250,7 @@ func wake() -> void:
 	player.global_position = Vector3(9.6, 0.02, -17.0)
 	player.face(Vector3(5.6, 1.2, -17.6))
 	hotel.lights("d106", 0.7)
+	hotel.lights("sira", 0.35)
 	lift_no = "Hindi tumutugon ang elevator."
 	Sfx.stop_loop("amb_rain", 1.0)
 	Sfx.loop("amb_hotel", -18.0, 3.0)
@@ -288,6 +289,7 @@ func wake() -> void:
 	player.can_move = true
 	# may nakaharap sa aparador
 	hotel.lights("d106", 0.0)
+	hotel.lights("sira", 0.0)
 	hotel.probes(0.05)
 	Settings.ambient = 0.2
 	Sfx.play("power_down", -6.0)
@@ -529,7 +531,8 @@ func ending_one() -> void:
 	nightfall()
 	normal_lights()
 	show_106(true)
-	hotel.lights("d106", 0.55)
+	hotel.lights("d106", 0.6)
+	hotel.lights("sira", 0.35)
 	hotel.part("BahaD106").visible = true
 	hud.playing(false)
 	player.global_position = Vector3(7.6, 0.02, -16.4)
@@ -542,6 +545,7 @@ func ending_one() -> void:
 	player.face_smooth(Vector3(5.4, 1.2, -17.5), 1.6)
 	await wait(2.0)
 	hotel.lights("d106", 0.0)
+	hotel.lights("sira", 0.0)
 	Sfx.play("power_down", -2.0)
 	await wait(1.0)
 	hud.blackout(true)
@@ -587,7 +591,7 @@ func go_to_her() -> void:
 		await get_tree().process_frame
 	hotel.item("room_breaker").enabled = true
 	hud.todo("Patayin ang breaker ng D106, sa tabi ng pinto")
-	await say("Nasa ibabaw siya ng kama. Nakababad sa tubig ang saksakan ng lampara.")
+	hud.say("Nasa ibabaw siya ng kama. Nakababad sa tubig ang saksakan ng lampara.", 4.5)
 	await until("room_breaker")
 	_live_water = false
 	player.can_move = false

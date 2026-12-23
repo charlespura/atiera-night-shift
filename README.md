@@ -20,7 +20,7 @@ It grew out of two of my other projects:
 
 **Mac:** unzip `ATIERA_Night_Shift_Mac.zip`, drag the app into Applications, and open it. If macOS blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
-The game has two nights so far, and a third is planned. The second night opens when you finish the first, and your progress is saved.
+The game has three nights and two endings. Each night opens when you finish the one before it, and your progress is saved. It takes about an hour to finish.
 
 Players don't need Godot. The warnings appear because the game isn't signed with a paid developer certificate.
 
@@ -51,7 +51,7 @@ The game is in **English and Filipino**. Switch on the title screen or in Settin
 | Path | What it is |
 | --- | --- |
 | `scripts/night.gd` | The first night, scene by scene. Start here to change or add events. |
-| `scripts/night2.gd` | The second night. It reuses the helpers in `night.gd`. |
+| `scripts/night2.gd`, `night3.gd` | The second and last nights. They build on `night.gd`. |
 | `scripts/progress.gd` | Which nights are finished |
 | `scripts/kuwento.gd` | Names, notes, and the room list |
 | `lang/en.po` | English text. The Filipino lines are in the code. |
@@ -85,7 +85,7 @@ All of its text is in `site/src/content.ts`. To publish a new version of the gam
 godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn -- --night=1 --lang=en
 ```
 
-The robot walks, looks, presses E, and clicks through the full story, including getting caught once. Use `--night=2` for the second night. It fails if a door, item, or line of dialogue can't be reached, or if any text is missing its English version. Use `--lang=fil` to check Filipino.
+The robot walks, looks, presses E, and clicks through the full story, including getting caught once. Use `--night=2` or `--night=3` for the later nights. The last night also takes `--ending=1` or `--ending=2`. It fails if a door, item, or line of dialogue can't be reached, or if any text is missing its English version. Use `--lang=fil` to check Filipino.
 
 ## Build the installers
 
