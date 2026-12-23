@@ -20,7 +20,7 @@ It grew out of two of my other projects:
 
 **Mac:** unzip `ATIERA_Night_Shift_Mac.zip`, drag the app into Applications, and open it. If macOS blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
-The game has three nights and two endings. Each night opens when you finish the one before it, and your progress is saved. It takes about an hour to finish.
+The game has three nights and two endings. Each night opens when you finish the one before it, and your progress is saved.
 
 Players don't need Godot. The warnings appear because the game isn't signed with a paid developer certificate.
 

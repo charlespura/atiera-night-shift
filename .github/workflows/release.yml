@@ -7,7 +7,7 @@ on:
     inputs:
       version:
         description: Version to publish
-        default: v0.1.0
+        default: v1.0.0
         required: true
       publish:
         description: Publish the release (untick to only test the build)
@@ -73,4 +73,4 @@ jobs:
         run: |
           gh release create "$VERSION" \
             build/ATIERA_Night_Shift_Setup.exe build/mac/ATIERA_Night_Shift_Mac.zip \
-            --title "ATIÉRA: Night Shift ${VERSION#v}" --notes-file packaging/release-notes.md --prerelease
+            --title "ATIÉRA: Night Shift ${VERSION#v}" --notes-file packaging/release-notes.md
