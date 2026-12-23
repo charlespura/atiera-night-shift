@@ -119,6 +119,8 @@ jobs:
           (cd build && zip -qr emulator.zip emulator)
           gh release upload phone-test build/emulator.zip --clobber
 
+  # Godot's iPhone simulator files are only for Intel Macs, so the app can't be opened here.
+  # This only proves that the Xcode project builds. Try it on a real iPhone.
   iphone:
     needs: android
     runs-on: macos-latest
@@ -138,23 +140,3 @@ jobs:
           scheme="$(basename *.xcodeproj .xcodeproj)"
           xcodebuild -project *.xcodeproj -scheme "$scheme" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ../dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
           find ../dd/Build/Products -maxdepth 2 -name '*.app' -exec du -sh {} \;
-      - name: Try it in an iPhone simulator
-        continue-on-error: true
-        run: |
-          cd "$(dirname "$(find build/xcode -name '*.xcodeproj' | head -1)")"
-          scheme="$(basename *.xcodeproj .xcodeproj)"
-          xcodebuild -project *.xcodeproj -scheme "$scheme" -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ../ds ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | tail -25
-          app="$(find ../ds/Build/Products -maxdepth 2 -name '*.app' | head -1)"
-          id="$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')"
-          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
-          xcrun simctl install "$id" "$app"
-          mkdir -p "$GITHUB_WORKSPACE/build/simulator"
-          (xcrun simctl launch --console-pty "$id" com.charlespura.atieranightshift > "$GITHUB_WORKSPACE/build/simulator/log.txt" 2>&1 &)
-          for i in 1 2 3; do sleep 25; xcrun simctl io "$id" screenshot "$GITHUB_WORKSPACE/build/simulator/$i.png"; done
-      - name: Save the pictures
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p build/simulator && (cd build && zip -qr simulator.zip simulator)
-          gh release upload phone-test build/simulator.zip --clobber

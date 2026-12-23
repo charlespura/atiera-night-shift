@@ -20,6 +20,8 @@ It grew out of two of my other projects:
 
 **Mac:** unzip `ATIERA_Night_Shift_Mac.zip`, drag the app into Applications, and open it. If macOS blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
+**Android (test build):** install `ATIERA_Night_Shift.apk`. It needs Android 10 or newer and a 64-bit phone; 6 GB of memory or more is best. See [Phone version](#phone-version).
+
 The game has three nights and two endings. Each night opens when you finish the one before it, and your progress is saved.
 
 Players don't need Godot. The warnings appear because the game isn't signed with a paid developer certificate.
@@ -44,6 +46,8 @@ If it runs slowly, set Graphics to Low in Settings. If it's too dark, raise Brig
 | 1 to 6 | Switch CCTV camera |
 | Esc | Leave the monitor, or pause |
 
+On a phone, the left thumb walks (push gently to walk quietly) and the right thumb looks around. There are buttons for use, run, quiet walk, and flashlight.
+
 The game is in **English and Filipino**. Switch on the title screen or in Settings.
 
 ## Where things are
@@ -56,6 +60,7 @@ The game is in **English and Filipino**. Switch on the title screen or in Settin
 | `scripts/kuwento.gd` | Names, notes, and the room list |
 | `lang/en.po` | English text. The Filipino lines are in the code. |
 | `scripts/player.gd` | Movement, looking, flashlight |
+| `scripts/touch.gd` | Touch controls for phones |
 | `scripts/tao.gd` | How characters walk. Each character has its own script that builds on it. |
 | `scripts/elevator.gd`, `salamin.gd` | The elevator and its mirror |
 | `scripts/cctv_system.gd`, `cctv_osd.gd` | Cameras and people counting |
@@ -66,6 +71,19 @@ The game is in **English and Filipino**. Switch on the title screen or in Settin
 | `site/` | The landing page |
 
 `tools/build_hotel.gd` overwrites `scenes/hotel.tscn`. Once you edit the hotel by hand in Godot, don't run it again.
+
+## Phone version
+
+It is the same game and the same code. `Settings.mobile` turns on the touch controls, the bigger text, and the lighter graphics. To try the phone layout on a computer:
+
+```bash
+godot --path . --rendering-method mobile --resolution 1584x720 -- --mobile
+```
+
+- **Graphics:** Low, Medium, and High draw the 3D picture at up to 540, 720, and 960 lines. If the phone can't keep up, the game lowers that by itself. Text and buttons always stay sharp.
+- **Build:** `packaging/build-mobile.sh` makes the Android APK and the Xcode project for iPhone. The **Mobile** workflow does the same on GitHub, opens the game in an Android emulator, checks that the Xcode project builds on a Mac, and puts everything in a draft release named `phone-test`.
+- **iPhone:** unzip `ATIERA_Night_Shift_iPhone_Xcode.zip` on a Mac, open the `.xcodeproj` in Xcode, choose your own team under **Signing & Capabilities**, connect the iPhone, and press **Run**. With a free Apple account the app stops opening after 7 days until you run it again.
+- **Signing key:** the APK is signed with `packaging/android-test.keystore`, a test key that anyone can see here. Make a private key before the real Android release and never put it in the repo.
 
 ## Landing page
 
