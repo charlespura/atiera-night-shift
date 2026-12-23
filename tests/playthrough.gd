@@ -29,6 +29,11 @@ func _ready() -> void:
 			only = a.trim_prefix("--only=").split(",")
 		if a.begins_with("--quality="):
 			Settings.quality = int(a.trim_prefix("--quality="))
+	# sariling save ng test, para hindi magalaw ang totoong progress
+	Progress.path = "user://test_progress.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.path))
+	if night_no > 1:
+		Progress.finish(night_no - 1)
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	p = main.player
@@ -170,6 +175,7 @@ func key(k: Key) -> void:
 
 func play() -> void:
 	await wait(2.6)
+	check_menu("Simulan ang shift")
 	await shot("00_title", 16)
 	hud.start_pressed.emit(1)
 	await until(func() -> bool: return n.scene_name == "clock_in", "simula")
@@ -182,10 +188,14 @@ func play() -> void:
 	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system")
 	await shot("02_clockin", 6)
 	await click(Vector2(640, 584))
-	if not await until(func() -> bool: return n.flags.has("clocked_in"), "clock in", 5): return await done()
+	if not await until(func() -> bool: return n.flags.has("clocked_in"), "clock in", 5):
+		await done()
+		return
 	await wait(0.3)
 	await click(Vector2(740, 576))
-	if not await until(func() -> bool: return n.flags.has("open_D106"), "buksan ang D106 card", 5): return await done()
+	if not await until(func() -> bool: return n.flags.has("open_D106"), "buksan ang D106 card", 5):
+		await done()
+		return
 	await wait(0.3)
 	await shot("03_rooms", 6)
 	await key(KEY_ESCAPE)
@@ -307,7 +317,9 @@ func play() -> void:
 	await wait(0.4)
 	await shot("20_checkout", 6)
 	await click(Vector2(1088, 603))
-	if not await until(func() -> bool: return n.flags.has("check_out"), "check out", 5): return await done()
+	if not await until(func() -> bool: return n.flags.has("check_out"), "check out", 5):
+		await done()
+		return
 	await until(func() -> bool: return hud.overlay == "", "isinara ang system", 10)
 	await wait(1.0)
 	await shot("21_counter")
@@ -354,6 +366,12 @@ func sneak(pts: Array) -> void:
 
 func play2() -> void:
 	await wait(2.6)
+	check_menu("Ituloy sa ikalawang gabi")
+	check_menu("Ulitin ang unang gabi")
+	await shot("28_title", 16)
+	hud._settings_box.visible = true
+	await shot("29_settings", 8)
+	hud._settings_box.visible = false
 	hud.start_pressed.emit(2)
 	await until(func() -> bool: return main.night.scene_name == "arrive", "simula")
 	n = main.night
@@ -370,7 +388,9 @@ func play2() -> void:
 	await use("terminal")
 	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system")
 	await click(Vector2(640, 584))
-	if not await until(func() -> bool: return n.flags.has("clocked_in"), "clock in", 5): return await done()
+	if not await until(func() -> bool: return n.flags.has("clocked_in"), "clock in", 5):
+		await done()
+		return
 	await wait(0.4)
 	await shot("31_guest_d106", 6)
 	await key(KEY_ESCAPE)
@@ -384,7 +404,9 @@ func play2() -> void:
 	await use("terminal")
 	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system")
 	await click(Vector2(414, 203))
-	if not await until(func() -> bool: return n.flags.has("floor_2"), "Floor 2 tab", 5): return await done()
+	if not await until(func() -> bool: return n.flags.has("floor_2"), "Floor 2 tab", 5):
+		await done()
+		return
 	await wait(0.4)
 	await shot("33_floor2", 6)
 	await until(func() -> bool: return hud.subtitle() != "", "sabi tungkol sa bilang", 5)
@@ -418,7 +440,9 @@ func play2() -> void:
 	await wait(0.3)
 	await shot("36_mirror", 10)
 	await use("elev_go1")
-	if not await until(func() -> bool: return n.flags.has("at_2"), "nakarating sa 2nd floor", 20): return await done()
+	if not await until(func() -> bool: return n.flags.has("at_2"), "nakarating sa 2nd floor", 20):
+		await done()
+		return
 	await until(func() -> bool: return n.scene_name == "rounds", "rounds", 5)
 	p.face(Vector3(56, 1.3, 5.95))
 	await wait(0.3)
@@ -464,7 +488,9 @@ func play2() -> void:
 	await until(func() -> bool: return aud.global_position.x < 49.7 and aud.visible, "nasa pintuan siya", 12)
 	await wait(1.8)
 	await shot("43_doorway")
-	if not await until(func() -> bool: return n.scene_name == "listen", "listen", 25): return await done()
+	if not await until(func() -> bool: return n.scene_name == "listen", "listen", 25):
+		await done()
+		return
 	await wait(1.4)
 	# unang subok: tumakbo para marinig niya
 	p.toggle_torch()
@@ -523,8 +549,10 @@ func play2() -> void:
 			if p.global_position.z > 6.2 and gap > 5.0:
 				await sneak([Vector2(47.62, 5.5)])
 	log_("naikot ang orasan sa %d subok, %.0f segundo" % [tries, t - t1])
-	if not await until(func() -> bool: return n.scene_name == "let_him_go", "naikot ang orasan", 5): return await done()
-	await wait(3.0)
+	if not await until(func() -> bool: return n.scene_name == "let_him_go", "naikot ang orasan", 5):
+		await done()
+		return
+	await until(func() -> bool: return hud.subtitle().contains("Alas-sais"), "nag-usap sila", 20)
 	await shot("47_face_to_face")
 	await until(func() -> bool: return n.flags.has("my_card"), "nakauwi na siya", 70)
 	p.torch.visible = false
@@ -546,14 +574,18 @@ func play2() -> void:
 	if (main.babae.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).layers != 1 << 10:
 		fail("dapat sa salamin lang siya makikita")
 	await shot("49_in_the_mirror", 10)
-	if not await until(func() -> bool: return n.scene_name == "audit", "pababa", 20): return await done()
+	if not await until(func() -> bool: return n.scene_name == "audit", "pababa", 20):
+		await done()
+		return
 	await wait(1.2)
 	await walk([Vector2(4.9, 4.4), Vector2(1.9, 3.4), Vector2(1.9, 1.0), Vector2(-2.2, 1.05)])
 	await use("terminal")
 	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system", 5)
 	await shot("50_audit", 6)
 	await click(Vector2(420, 556))
-	if not await until(func() -> bool: return n.flags.has("audit"), "isumite ang audit", 5): return await done()
+	if not await until(func() -> bool: return n.flags.has("audit"), "isumite ang audit", 5):
+		await done()
+		return
 	await wait(2.6)
 	await shot("51_audit_done", 6)
 	await until(func() -> bool: return n.hotel.item("phone").enabled, "tumunog ang telepono", 20)
@@ -565,7 +597,16 @@ func play2() -> void:
 	await shot("52_end", 6)
 	done()
 
+## Tama ba ang mga pagpipilian sa title ayon sa natapos nang gabi?
+func check_menu(want: String) -> void:
+	var texts := hud._title.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+	if not texts.has(want):
+		fail("wala sa title ang '%s': %s" % [want, texts])
+
 func done() -> void:
+	if hud._card != null and not await until(func() -> bool: return Progress.finished() == night_no, "na-save ang natapos na gabi", 15):
+		pass
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.path))
 	hud._settings_box.visible = true
 	hud._pause.visible = true
 	await wait(0.4)

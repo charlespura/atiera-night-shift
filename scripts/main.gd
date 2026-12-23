@@ -51,7 +51,8 @@ func _ready_night(n: Night, no := 1) -> void:
 	n.setup()
 	n.finished.connect(func() -> void:
 		Progress.finish(no)
-		get_tree().reload_current_scene())
+		if get_tree().current_scene == self:
+			get_tree().reload_current_scene())
 
 func start(no := 1) -> void:
 	if not hud.in_title:

@@ -93,7 +93,7 @@ const en: Content = {
     title: 'You have the front desk until six.',
     body: [
       'You are the night auditor at the ATIÉRA Hotel. It is raining, four rooms are occupied, and the evening shift has left you a note.',
-      'Clock in, answer the phone, walk the hallway, and watch the cameras. It is one short night, and you can finish it in a single sitting.',
+      'Clock in, answer the phone, walk the hallway, and watch the cameras. Finish the first night and the second one opens: Christmas Eve, one floor up.',
     ],
     note: {
       heading: 'Endorsement, PM shift',
@@ -157,7 +157,7 @@ const en: Content = {
       steps: ['Unzip the file and drag ATIERA Night Shift into Applications.', 'Open it. If macOS blocks it, go to System Settings, then Privacy & Security, and click Open Anyway.', 'Works on Apple silicon and Intel.'],
     },
     why: 'Your computer asks first because the game is not signed with a paid developer certificate.',
-    early: { before: 'This is an early version. If it runs slowly, set Graphics to Low in Settings. If something breaks, ', link: 'let me know', after: '.' },
+    early: { before: 'This is an early version with two of its three nights. If it runs slowly, set Graphics to Low in Settings. If something breaks, ', link: 'let me know', after: '.' },
     alt: 'Room D106 in the dark. The door is open and TV light spills into the hallway.',
   },
   morning: {
@@ -199,7 +199,7 @@ const fil: Content = {
     title: 'Sa iyo ang front desk hanggang alas-sais.',
     body: [
       'Ikaw ang night auditor ng ATIÉRA Hotel. Umuulan, apat na kuwarto ang occupied, at may iniwang sulat ang PM shift.',
-      'Mag-clock in, sagutin ang telepono, lakarin ang hallway, at bantayan ang mga camera. Isang maikling gabi lang ito, kaya matatapos mo sa isang upuan.',
+      'Mag-clock in, sagutin ang telepono, lakarin ang hallway, at bantayan ang mga camera. Kapag natapos mo ang unang gabi, magbubukas ang ikalawa: Noche Buena, isang palapag pataas.',
     ],
     note: {
       heading: 'Endorsement, PM shift',
@@ -263,7 +263,7 @@ const fil: Content = {
       steps: ['I-unzip ang file at i-drag ang ATIERA Night Shift sa Applications.', 'Buksan ito. Kung harangin ng macOS, pumunta sa System Settings, tapos Privacy & Security, at i-click ang Open Anyway.', 'Gumagana sa Apple silicon at Intel.'],
     },
     why: 'Nagtatanong muna ang computer mo dahil walang bayad na developer certificate ang laro.',
-    early: { before: 'Maagang version pa ito. Kung mabagal, ilagay sa Low ang Graphics sa Settings. Kung may masira, ', link: 'sabihan mo ako', after: '.' },
+    early: { before: 'Maagang version pa ito, na may dalawa sa tatlong gabi. Kung mabagal, ilagay sa Low ang Graphics sa Settings. Kung may masira, ', link: 'sabihan mo ako', after: '.' },
     alt: 'Ang D106 sa dilim. Bukas ang pinto at lumalabas ang ilaw ng TV sa hallway.',
   },
   morning: {

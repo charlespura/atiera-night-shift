@@ -259,12 +259,11 @@ func _door_205() -> void:
 ## Naglalakad ang isang tauhan papunta sa punto, may hakbang at tunog.
 func stroll(who: Tao, to: Vector3, speed: float, steps := "step_shoe") -> void:
 	while who.global_position.distance_to(to) > 0.08:
-		var dt := get_process_delta_time()
+		var dt: float = await tick()
 		who.turn_slowly(to, dt, 5.0)
 		who.global_position = who.global_position.move_toward(to, speed * dt)
 		if who.animate(dt) and steps != "":
 			Sfx.at(who, "%s%d" % [steps, randi_range(1, 4)], 0.0, randf_range(0.94, 1.04))
-		await get_tree().process_frame
 	who.still()
 
 func looking_at(p: Vector3) -> bool:
@@ -349,9 +348,9 @@ func headcount() -> void:
 	hud.say("Walang tao. Pero may binibilang ang camera.", 2.4)
 	await watch(5, 1.0)
 	while wala.global_position.x > F2 - 0.7:
-		await get_tree().process_frame
+		var dt: float = await tick()
 		if hud.overlay == "cctv" and hud.cam_index == 5:
-			wala.global_position.x -= get_process_delta_time() * 1.5
+			wala.global_position.x -= dt * 1.5
 	await watch(5, 0.7)
 	Sfx.play("light_buzz", 0.0, 0.7)
 	cctv.loss(5, 1.0)
@@ -392,9 +391,9 @@ func the_clock() -> void:
 	hud.todo("Tingnan kung ano ang tumunog sa dulo ng hallway")
 	var seen := 0.0
 	while seen < 1.5 and player.global_position.x > 50.6:
-		await get_tree().process_frame
+		var dt: float = await tick()
 		if looking_at(auditor.global_position + Vector3.UP * 1.4) and player.global_position.x < 59.0:
-			seen += get_process_delta_time()
+			seen += dt
 	Sfx.play("power_down", -10.0, 1.2)
 	for z in ["f2", "f2pasko", "f2clock"]:
 		hotel.lights(z, 0.0)
@@ -443,13 +442,12 @@ func old_log() -> void:
 	auditor.stand(gate + Vector3(2.6, 0, 0.75), gate)
 	auditor.visible = true
 	hud.say("Huwag kang gagalaw.", 2.4)
-	await stroll(auditor, gate + Vector3(0, 0, 0.35), 1.25)
+	await stroll(auditor, gate + Vector3(0, 0, -0.12), 1.25)
 	Sfx.loop("breath", -9.0, 0.6)
 	var t := 0.0
 	var seen := 0.0
 	while t < 9.0 and seen < 2.6:
-		await get_tree().process_frame
-		var dt := get_process_delta_time()
+		var dt: float = await tick()
 		t += dt
 		auditor.turn_slowly(Vector3(gate.x, 0, 0), dt, 3.0)
 		if looking_at(auditor.global_position + Vector3.UP * 1.5):
@@ -499,11 +497,12 @@ func listen() -> bool:
 
 func _heard_you() -> void:
 	player.can_move = false
+	hud.say("")
 	var f := -player.cam.global_basis.z
 	f.y = 0.0
 	if player.global_position.x + f.x * 0.7 < 46.4:
 		f = Vector3.RIGHT
-	auditor.stand(player.global_position + f.normalized() * 0.66, player.global_position)
+	auditor.stand(player.global_position + f.normalized() * 0.56, player.global_position)
 	auditor.pose("lean", 0.55)
 	auditor.pose("tilt", 0.25)
 	player.face(auditor.global_position + Vector3.UP * 1.6)

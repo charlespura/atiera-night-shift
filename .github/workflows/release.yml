@@ -7,7 +7,7 @@ on:
     inputs:
       version:
         description: Version to publish
-        default: v0.1.0
+        default: v0.2.0
         required: true
       publish:
         description: Publish the release (untick to only test the build)
@@ -45,11 +45,13 @@ jobs:
       - name: Import the project
         run: godot --headless --path . --import
 
-      - name: Play the whole night in both languages
+      - name: Play both nights in both languages
         run: |
-          for lang in en fil; do
-            godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn -- --lang=$lang | tee play.log
-            grep -q "Bagsak: 0" play.log
+          for night in 1 2; do
+            for lang in en fil; do
+              godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn -- --night=$night --lang=$lang | tee play.log
+              grep -q "Bagsak: 0" play.log
+            done
           done
 
       - name: Build the installers
