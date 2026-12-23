@@ -10,6 +10,7 @@ var index := 0
 var system: CCTVSystem
 var count := 0
 var alert := ""
+var alert_x := 230.0
 var font: Font = preload("res://assets/fonts/share-tech-mono.woff2")
 
 func boxes() -> Array[Rect2]:
@@ -41,7 +42,7 @@ func _draw() -> void:
 	for r in found:
 		draw_rect(r, AQUA, false, 2.0)
 		draw_rect(Rect2(r.position - Vector2(1, 16), Vector2(88, 16)), AQUA)
-		_t(r.position + Vector2(4, -4), "PERSON 0.97", 13, Color.BLACK)
+		_t(r.position + Vector2(4, -4), "PERSON %.2f" % system.sure, 13, Color.BLACK)
 	_t(Vector2(14, 26), "CAM %d  %s" % [index + 1, CCTVSystem.NAMES[index]], 20)
 	_t(Vector2(w - 132, 26), system.clock_text, 20)
 	if Time.get_ticks_msec() % 1000 < 600:

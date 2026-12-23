@@ -63,6 +63,7 @@ pat = np.clip(np.maximum(line * .9, m * .8), 0, 1)
 c = mix(c, gold, pat * .85) * (.62 + .76 * fib[..., None])
 c *= (1 - .25 * smooth(.55, .75, noise(2.2, hi=12)))[..., None]
 save("carpet", c, fib * .6 + pat * .25, .93 + .07 * fib, 3)
+CARPET = (fib, big, pat)
 
 # ---------- wallpaper: kupas na cream na may guhit ----------
 st = .5 + .5 * np.sin(2 * np.pi * xx * 8); st = smooth(.35, .65, st)
@@ -76,6 +77,7 @@ for i in range(8):
 pap = noise(1.0); stain = smooth(.56, .74, noise(2.8, hi=14))
 c = mix(col("#a8987a"), col("#95866a"), st); c = mix(c, col("#7d6c4c"), dm * .55)
 c = mix(c, col("#5f4a2c"), stain * .3) * (.9 + .2 * pap[..., None])
+WALL = (st, dm, pap, stain)
 save("wallpaper", c, pap * .12 + dm * .12, .78 - dm * .16 + .08 * stain, 1.6)
 
 # ---------- walnut na kahoy: hilatsa ay patayo (V) ----------
@@ -152,4 +154,26 @@ def painting(k):
     c = c * (.82 + .36 * n2[..., None]) * .85
     cv2.imwrite(f"{OUT}/painting{k + 1}.jpg", (np.clip(c, 0, 1) * 255).astype(np.uint8)[..., ::-1], [1, 90])
 for k in range(3): painting(k)
+
+# ================= ikalawang palapag (Gabi 2) =================
+fib, big, pat = CARPET
+c = mix(col("#3a1216"), col("#4d1a1c"), smooth(.35, .65, big)); c = mix(c, col("#a07a45"), pat * .7) * (.62 + .76 * fib[..., None])
+worn = smooth(.5, .72, noise(2.4, hi=9)); c = mix(c, col("#2a1f1c"), worn * .45)
+save("carpet2", c, fib * .6 + pat * .25, .93 + .07 * fib, 3)
+st, dm, pap, stain = WALL
+c = mix(col("#6f8478"), col("#5f7469"), st); c = mix(c, col("#48594f"), dm * .55); peel = smooth(.6, .78, noise(2.9, hi=11))
+c = mix(c, col("#3f3a28"), np.clip(stain * .4 + peel * .35, 0, 1)) * (.9 + .2 * pap[..., None])
+save("wallpaper2", c, pap * .12 + dm * .12 - peel * .1, .78 - dm * .16 + .08 * stain, 1.6)
+# mukha ng lumang punch clock
+S = 512; im = np.full((S, S, 3), (196, 214, 226), np.uint8); cc = (S // 2, S // 2)
+im = np.clip(im * (.86 + .22 * cv2.resize(noise(2.0), (S, S))[..., None]), 0, 255).astype(np.uint8)
+cv2.circle(im, cc, 246, (30, 34, 40), 12, cv2.LINE_AA)
+for k in range(60):
+    a = k * np.pi / 30; r1 = 228 if k % 5 else 206
+    p = lambda r: (int(cc[0] + r * np.sin(a)), int(cc[1] - r * np.cos(a)))
+    cv2.line(im, p(r1), p(234), (30, 34, 40), 3 if k % 5 else 7, cv2.LINE_AA)
+for h in range(1, 13):
+    a = h * np.pi / 6; t = str(h); (w_, h_), _ = cv2.getTextSize(t, cv2.FONT_HERSHEY_COMPLEX, 1.5, 3)
+    cv2.putText(im, t, (int(cc[0] + 170 * np.sin(a) - w_ / 2), int(cc[1] - 170 * np.cos(a) + h_ / 2)), cv2.FONT_HERSHEY_COMPLEX, 1.5, (30, 34, 40), 3, cv2.LINE_AA)
+cv2.imwrite(f"{OUT}/dial.png", im)
 print("tapos:", len(os.listdir(OUT)), "files")

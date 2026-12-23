@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://devx3isg4kccg"
-path="res://.godot/imported/bantay.glb-2c59fe5f2f5ce296b49fc84f3ef0b0a3.scn"
+uid="uid://djxreqivolud"
+path="res://.godot/imported/ako.glb-c6759ad57f587475196c58e1fa8528ef.scn"
 
 [deps]
 
-source_file="res://assets/models/bantay.glb"
-dest_files=["res://.godot/imported/bantay.glb-2c59fe5f2f5ce296b49fc84f3ef0b0a3.scn"]
+source_file="res://assets/models/ako.glb"
+dest_files=["res://.godot/imported/ako.glb-c6759ad57f587475196c58e1fa8528ef.scn"]
 
 [params]
 

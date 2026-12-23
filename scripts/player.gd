@@ -1,21 +1,27 @@
 class_name Player
 extends CharacterBody3D
-## First-person na player: WASD, Shift para tumakbo, F flashlight, E gamitin.
+## First-person na player: WASD, Shift para tumakbo, C o Ctrl para maglakad nang tahimik, F flashlight, E gamitin.
 
 signal target_changed(t: Interactable)
 signal step(surface: String)
 
 const WALK := 2.3
 const RUN := 3.7
+const QUIET := 1.05
 const EYE := 1.62
 
 var can_move := false
+## Kapag false, puwedeng lumingon pero hindi puwedeng humakbang.
+var can_walk := true
+## Gaano kaingay ang galaw ngayon: 0 nakatayo, 0.2 tahimik, 0.6 lakad, 1 takbo.
+var noise := 0.0
 var has_flashlight := true
 var target: Interactable
 var hold := 0.0
 ## Ginagamit ng automatic na test: direksyong lalakaran sa mundo.
 var auto_dir := Vector3.ZERO
 var auto_run := false
+var auto_quiet := false
 var auto_use := false
 ## Kapag may laman, dito nakatutok ang flashlight (gamit sa jumpscare).
 var torch_aim := Vector3.ZERO
@@ -72,21 +78,25 @@ func toggle_torch() -> void:
 func _physics_process(dt: float) -> void:
 	var dir := Vector3.ZERO
 	var run := false
-	if can_move:
+	var quiet := false
+	if can_move and can_walk:
 		var v := Vector2(
 			float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 			float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 		dir = (Basis(Vector3.UP, _yaw) * Vector3(v.x, 0, v.y)).limit_length(1.0)
-		run = Input.is_physical_key_pressed(KEY_SHIFT)
+		quiet = Input.is_physical_key_pressed(KEY_C) or Input.is_physical_key_pressed(KEY_CTRL)
+		run = Input.is_physical_key_pressed(KEY_SHIFT) and not quiet
 		if auto_dir != Vector3.ZERO:
 			dir = auto_dir
 			run = auto_run
-	var speed := RUN if run else WALK
+			quiet = auto_quiet
+	var speed := RUN if run else (QUIET if quiet else WALK)
 	var goal := dir * speed
 	velocity.x = move_toward(velocity.x, goal.x, dt * 14.0)
 	velocity.z = move_toward(velocity.z, goal.z, dt * 14.0)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * dt
 	move_and_slide()
+	noise = 0.0 if Vector2(velocity.x, velocity.z).length() < 0.25 else (1.0 if run else (0.2 if quiet else 0.6))
 	rotation.y = _yaw
 	head.rotation.x = _pitch
 	_walk_feel(dt)
@@ -111,6 +121,8 @@ func _walk_feel(dt: float) -> void:
 
 func surface() -> String:
 	var p := global_position
+	if p.x > 40.0:
+		return "marble" if p.x > 66.0 else "carpet"
 	if p.z < -0.1 and p.x > 2.0:
 		return "carpet"
 	return "marble"
@@ -125,7 +137,7 @@ func _aim(dt: float) -> void:
 	if t != target:
 		target = t
 		# kung nakapindot na ang E (hal. pangsara ng papel), hintayin munang bitawan
-		hold = -1.0 if pressed else 0.0
+		hold = -1.0 if pressed else (t.progress if t else 0.0)
 		target_changed.emit(t)
 	if target == null:
 		return
@@ -136,9 +148,18 @@ func _aim(dt: float) -> void:
 		elif not pressed:
 			hold = 0.0
 	elif hold >= 0.0:
-		hold = hold + dt if pressed else maxf(0.0, hold - dt * 2.0)
+		if pressed:
+			hold += dt
+		elif not target.keep:
+			hold = maxf(0.0, hold - dt * 2.0)
+		if target.keep:
+			target.progress = hold
 		if hold >= target.hold_time:
 			hold = -1.0
 			target.use()
 	elif not pressed:
-		hold = 0.0
+		hold = target.progress
+
+## Hinahawakan ba ngayon ang E sa bagay na may ganitong id?
+func holding(id: String) -> bool:
+	return target != null and target.id == id and hold > 0.0 and (Input.is_physical_key_pressed(KEY_E) or auto_use)

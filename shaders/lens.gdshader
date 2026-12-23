@@ -1,6 +1,7 @@
 shader_type canvas_item;
 // Huling dampi sa larawan: vignette, butil ng pelikula, at bahagyang chromatic aberration sa gilid.
 uniform sampler2D screen : hint_screen_texture, filter_linear;
+uniform float brightness : hint_range(0.5, 2.0) = 1.0;
 uniform float fear : hint_range(0.0, 1.0) = 0.0;
 
 float hash(vec2 p) {
@@ -19,5 +20,6 @@ void fragment() {
 	c *= 1.0 - smoothstep(0.12, 0.62, r2) * (0.65 + fear * 0.35);
 	float n = hash(FRAGCOORD.xy * 0.71 + fract(TIME * 7.3) * 113.0) - 0.5;
 	c += n * (0.022 + fear * 0.04) * (1.0 - g * 0.6);
+	c = pow(max(c, vec3(0.0)), vec3(1.0 / brightness));
 	COLOR = vec4(c, 1.0);
 }

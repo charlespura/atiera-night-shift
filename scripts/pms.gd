@@ -6,6 +6,8 @@ signal clock_in_pressed
 signal clock_out_pressed
 signal room_opened(no: String)
 signal check_out_pressed
+signal floor_opened(n: int)
+signal audit_pressed
 
 const NAVY := Color("#183867")
 const BLUE := Color("#244b85")
@@ -16,7 +18,12 @@ const BG := Color("#f2f5fa")
 
 var rooms: Array = []
 var time_text := "11:54 PM"
-var page := "clock"      # clock, rooms
+var page := "clock"      # clock, rooms, audit
+var floors := [1]
+var floor_no := 1
+var sensor := {}         # bilang ng sensor kada palapag, hal. {1: 2, 2: 4}
+var on_duty := 1
+var audit_done := false
 var opened := ""
 var clock_out := false
 var can_check_out := false
@@ -49,6 +56,8 @@ func refresh() -> void:
 	add_child(bg)
 	if page == "clock":
 		_clock_page()
+	elif page == "audit":
+		_audit_page()
 	else:
 		_rooms_page()
 
@@ -126,7 +135,19 @@ func _clock_page() -> void:
 	_time_label = _text(Vector2(450, 474), time_text, 32, NAVY, _bold)
 	_button(Rect2(430, 556, 420, 56), "Clock in", func() -> void: clock_in_pressed.emit())
 
-func _rooms_page() -> void:
+func on_floor(n: int) -> Array:
+	return rooms.filter(func(r: Dictionary) -> bool: return r.no.begins_with("D%d" % n))
+
+func guests(n: int) -> int:
+	return on_floor(n).filter(func(r: Dictionary) -> bool: return r.status == "Occupied").size()
+
+func open_floor(n: int) -> void:
+	floor_no = n
+	opened = ""
+	refresh()
+	floor_opened.emit(n)
+
+func _frame(active: String, title: String) -> void:
 	_panel(Rect2(0, 0, 236, 800), Color.WHITE, LINE, 0)
 	_logo(Vector2(18, 18), 40)
 	_text(Vector2(66, 14), "ATIÉRA", 26, INK, _title)
@@ -135,14 +156,17 @@ func _rooms_page() -> void:
 	_text(Vector2(24, y), "HOTEL", 12, MUTED, _bold)
 	for m in ["Front Desk", "Reservations", "Rooms & Rates", "Housekeeping", "Lost & Found", "Guests & Feedback"]:
 		y += 38
-		if m == "Rooms & Rates":
+		if m == active:
 			_panel(Rect2(12, y - 7, 212, 36), Color("#e6edf8"), Color.TRANSPARENT, 8)
-		_text(Vector2(28, y), m, 16, BLUE if m == "Rooms & Rates" else INK, _bold if m == "Rooms & Rates" else _regular)
+		_text(Vector2(28, y), m, 16, BLUE if m == active else INK, _bold if m == active else _regular)
 	_text(Vector2(24, 742), Kuwento.PLAYER_NAME, 15, INK, _bold)
 	_text(Vector2(24, 762), Kuwento.PLAYER_ROLE, 13, MUTED)
 	_panel(Rect2(236, 0, 1044, 68), Color.WHITE, LINE, 0)
-	_text(Vector2(262, 18), "Rooms & Rates  |  Room status", 23, INK, _bold)
+	_text(Vector2(262, 18), title, 23, INK, _bold)
 	_time_label = _text(Vector2(1130, 22), time_text, 19, NAVY, _bold)
+
+func _rooms_page() -> void:
+	_frame("Rooms & Rates", "Rooms & Rates  |  Room status")
 	var n := {"Occupied": 0, "Vacant ready": 0, "Out of order": 0}
 	for r in rooms:
 		n[r.status] = n.get(r.status, 0) + 1
@@ -152,15 +176,52 @@ func _rooms_page() -> void:
 		_text(Vector2(x + 18, 100), k, 15, MUTED)
 		_text(Vector2(x + 18, 122), str(n[k]), 32, INK, _bold)
 		x += 216
-	_text(Vector2(262, 194), "Floor 1", 18, INK, _bold)
-	for i in rooms.size():
-		_room_card(rooms[i], Rect2(262 + (i % 2) * 326, 228 + (i / 2) * 142, 310, 128))
+	if floors.size() == 1:
+		_text(Vector2(262, 194), "Floor 1", 18, INK, _bold)
+	else:
+		for i in floors.size():
+			var b := _button(Rect2(262 + i * 104, 186, 96, 34), "Floor %d" % floors[i], open_floor.bind(floors[i]), floors[i] == floor_no)
+			b.add_theme_font_size_override("font_size", 15)
+	if sensor.has(floor_no):
+		var bad: bool = sensor[floor_no] != guests(floor_no)
+		_panel(Rect2(490, 186, 408, 34), Color("#fdecec") if bad else Color("#e9f5ec"), Color.TRANSPARENT, 8)
+		_text(Vector2(506, 193), tr("Guest sa listahan: %d     Bilang ng sensor: %d") % [guests(floor_no), sensor[floor_no]], 15, Color("#9c2020") if bad else Color("#1f6b38"), _bold)
+	var shown := on_floor(floor_no)
+	for i in shown.size():
+		_room_card(shown[i], Rect2(262 + (i % 2) * 326, 228 + (i / 2) * 142, 310, 128))
 	if clock_out:
 		_button(Rect2(262, 676, 310, 54), "Clock out", func() -> void: clock_out_pressed.emit())
 	if message != "":
 		_panel(Rect2(590, 676, 666, 54), Color("#fdecec"), Color("#e9b4b4"), 8)
 		_text(Vector2(610, 691), message, 17, Color("#9c2020"), _bold)
 	_detail()
+
+func _audit_page() -> void:
+	_frame("", "Night audit")
+	_text(Vector2(262, 92), "Isara ang araw", 28, INK, _title)
+	_text(Vector2(262, 134), "Dapat magkapareho ang listahan at ang bilang bago isara ang araw.", 16, MUTED)
+	var rows := [["", "Listahan", "Bilang"]]
+	var listed := 0
+	var counted := 0
+	for f in floors:
+		rows.append(["Floor %d" % f, str(guests(f)), str(sensor.get(f, 0))])
+		listed += guests(f)
+		counted += sensor.get(f, 0)
+	rows.append(["Kabuuang guest", str(listed), str(counted)])
+	rows.append(["Staff na naka-duty", str(on_duty), str(on_duty)])
+	var y := 180.0
+	for i in rows.size():
+		var last := i == rows.size() - 1
+		_panel(Rect2(262, y, 760, 58), Color("#fdecec") if last and on_duty == 0 else (BG if i == 0 else Color.WHITE), LINE, 0)
+		for c in 3:
+			var strong := i > 0 and (c > 0 or i >= rows.size() - 2)
+			_text(Vector2(286 + [0, 420, 600][c], y + 17), rows[i][c], 19 if i else 15, MUTED if i == 0 else (Color("#9c2020") if last and on_duty == 0 else INK), _bold if strong else _regular)
+		y += 58
+	if not audit_done:
+		_button(Rect2(262, y + 30, 320, 56), "Isumite ang audit", func() -> void: audit_pressed.emit())
+	if message != "":
+		_panel(Rect2(262, y + 30, 760, 56), Color("#e9f5ec") if on_duty else Color("#fdecec"), Color.TRANSPARENT, 8)
+		_text(Vector2(284, y + 46), message, 19, Color("#1f6b38") if on_duty else Color("#9c2020"), _bold)
 
 func _badge(pos: Vector2, s: String) -> void:
 	var c: Array = {"Occupied": ["#e3ecfb", "#244b85"], "Vacant ready": ["#eceff4", "#4d586e"], "Out of order": ["#fdE9e9", "#a32626"]}.get(s, ["#eceff4", "#4d586e"])

@@ -1,8 +1,8 @@
 class_name CCTVSystem
 extends Node
-## Apat na CCTV. Bawat isa ay may sariling SubViewport, at binibilang ang tao gaya ng CCtvmonitoring project ni Charles.
+## Apat na CCTV sa unang gabi, anim sa ikalawa. Bawat isa ay may sariling SubViewport, at binibilang ang tao gaya ng CCtvmonitoring project ni Charles.
 
-const NAMES := ["LOBBY", "HALLWAY", "HALLWAY - D106", "SECURITY"]
+const NAMES := ["LOBBY", "HALLWAY", "HALLWAY - D106", "SECURITY", "2F HALLWAY", "2F ELEVATOR"]
 
 var views: Array[SubViewport] = []
 var osds: Array[CCTVOsd] = []
@@ -11,12 +11,13 @@ var active := false      # may nanonood ba
 var focus := -1          # camera na naka-fullscreen (-1 = wala)
 var people: Array[Node3D] = []
 var clock_text := ""
+var sure := 0.97         # gaano kasigurado ang AI na tao ang nakita
 
 var _next := 0
 var _frame := 0
 
-func setup(hotel: Hotel) -> void:
-	for i in 4:
+func setup(hotel: Hotel, count := 4) -> void:
+	for i in range(views.size(), count):
 		var vp := SubViewport.new()
 		vp.size = Vector2i(640, 360)
 		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -57,7 +58,7 @@ func setup(hotel: Hotel) -> void:
 	loss(-1, 0.0)
 
 func loss(i: int, amount: float, time := 0.0) -> void:
-	for k in 4:
+	for k in mats.size():
 		if i == -1 or k == i:
 			if time > 0.0:
 				create_tween().tween_property(mats[k], "shader_parameter/signal_loss", amount, time)
@@ -73,7 +74,7 @@ func _process(_dt: float) -> void:
 	_frame += 1
 	if not active or _frame % 3:
 		return
-	_next = (_next + 1) % 4
+	_next = (_next + 1) % views.size()
 	var i := focus if focus >= 0 else _next
 	mats[i].set_shader_parameter("seed", randf())
 	osds[i].queue_redraw()

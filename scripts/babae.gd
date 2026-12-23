@@ -1,5 +1,5 @@
 class_name Babae
-extends Node3D
+extends Tao
 ## Ang bisita sa D106. Gumagalaw lang siya kapag hindi mo tinitingnan.
 
 signal caught
@@ -12,9 +12,9 @@ var mode := Mode.NAKATAGO
 var player: Player
 var path := AStar3D.new()
 var _grace := 0.0
-var _drip := 0.0
 
 func _ready() -> void:
+	dress()
 	visible = false
 	# mga puntong dadaanan (tingnan ang mapa sa tools/build_hotel.gd)
 	var pts := [Vector3(-5.05, 0, -1.2), Vector3(-5.05, 0, 0.9), Vector3(-5.05, 0, 3.4), Vector3(1.9, 0, 3.4), Vector3(4.1, 0, 1.6), Vector3(4.1, 0, -4), Vector3(4.1, 0, -10), Vector3(4.1, 0, -17.5), Vector3(4.1, 0, -20.8)]
@@ -23,15 +23,11 @@ func _ready() -> void:
 		if i > 0:
 			path.connect_points(i - 1, i)
 
-## Ginagawang CCTV lang ang makakakita sa kanya (layer 11).
-func cctv_only(on: bool) -> void:
-	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		m.layers = 1 << 10 if on else 1
-
 func stand(pos: Vector3, look: Vector3, only_cctv := false) -> void:
 	mode = Mode.NAKATAYO
 	global_position = pos
-	_turn_to(look)
+	turn_to(look)
+	still()
 	cctv_only(only_cctv)
 	visible = true
 
@@ -43,11 +39,7 @@ func stalk(pos: Vector3) -> void:
 	stand(pos, player.global_position)
 	mode = Mode.SUMUSUNOD
 	_grace = 1.5
-
-func _turn_to(p: Vector3) -> void:
-	var d := p - global_position
-	if Vector2(d.x, d.z).length() > 0.05:
-		rotation.y = atan2(d.x, d.z)
+	pose("tilt", 0.0)
 
 func seen() -> bool:
 	var c := player.cam
@@ -72,7 +64,7 @@ func _physics_process(dt: float) -> void:
 		caught.emit()
 		return
 	if seen() or _grace > 0.0:
-		return
+		return  # naiiwan siya sa gitna ng hakbang
 	var goal := player.global_position
 	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.6, goal + Vector3.UP * 0.6, 1)
 	if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
@@ -82,12 +74,11 @@ func _physics_process(dt: float) -> void:
 			if p.distance_to(global_position) > 0.35:
 				goal = p
 				break
-	_turn_to(player.global_position)
+	turn_to(player.global_position)
 	var move := goal - global_position
 	move.y = 0.0
 	global_position += move.limit_length(speed * dt)
 	global_position.y = 0.0
-	_drip -= dt
-	if _drip < 0.0:
-		_drip = 0.62
+	if animate(dt):
 		Sfx.at(self, "step_wet%d" % randi_range(1, 4), -4.0, randf_range(0.85, 1.0))
+		pose("tilt", randf_range(-0.35, 0.35))

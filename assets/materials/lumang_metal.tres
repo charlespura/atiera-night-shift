@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_albedo.jpg" id="1_b486l"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_normal.png" id="2_b43gu"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_rough.jpg" id="3_co58h"]
+
+[resource]
+albedo_color = Color(0.2, 0.24, 0.23, 1)
+albedo_texture = ExtResource("1_b486l")
+metallic = 0.35
+roughness = 0.6
+roughness_texture = ExtResource("3_co58h")
+normal_enabled = true
+normal_texture = ExtResource("2_b43gu")
+uv1_scale = Vector3(1.4285715, 1.4285715, 1.4285715)

@@ -8,6 +8,9 @@ extends Node
 ##   Security   x -5.8..-1.2  z -4.2..-0.2
 ##   Hallway    x 3..5.2    z -22..0
 ##   D106       x 5.4..10.6 z -20.2..-15.2
+##   Elevator   x 6.2..7.95 z 5.15..6.75
+##   2nd floor  hiwalay na hallway na nasa x 46..66 (inilipat nang 60 m pakanan). Magkapareho ang loob ng
+##              dalawang elevator, kaya hindi halata kapag inililipat ang player habang sarado ang pinto.
 
 const TEX := "res://assets/textures/"
 const MATS := "res://assets/materials/"
@@ -26,6 +29,8 @@ func _ready() -> void:
 	hallway()
 	security()
 	d106()
+	pasko()
+	second_floor()
 	exterior()
 	probes()
 	own(root)
@@ -108,6 +113,15 @@ func materials() -> void:
 	mat("marble", "marble", 1.6)
 	mat("blackmarble", "blackmarble", 1.7)
 	mat("carpet", "carpet", 1.1, {metallic_specular = 0.2})
+	mat("carpet2", "carpet2", 1.1, {metallic_specular = 0.2})
+	mat("wallpaper2", "wallpaper2", 1.7, {metallic_specular = 0.3})
+	mat("plastic_sheet", "linen", 0.6, {albedo_texture = null, albedo_color = Color(0.62, 0.68, 0.7, 0.3), transparency = BaseMaterial3D.TRANSPARENCY_ALPHA, cull_mode = BaseMaterial3D.CULL_DISABLED, roughness_texture = null, roughness = 0.28, metallic_specular = 0.7})
+	mat("karton", "plaster", 0.8, {albedo_color = Color(0.42, 0.29, 0.17), roughness = 0.95})
+	mat("tuwalya", "linen", 0.12, {albedo_color = Color(0.85, 0.83, 0.78), roughness = 1.0})
+	mat("lumang_papel", "", 1.0, {albedo_color = Color(0.66, 0.56, 0.4), roughness = 0.95})
+	mat("dial", "", 1.0, {albedo_texture = load(TEX + "dial.png"), roughness = 0.35})
+	mat("lumang_metal", "plaster", 0.7, {albedo_color = Color(0.2, 0.24, 0.23), metallic = 0.35, roughness = 0.6})
+	mat("dahon", "", 1.0, {albedo_color = Color(0.035, 0.1, 0.045), roughness = 0.9})
 	mat("wallpaper", "wallpaper", 1.7, {metallic_specular = 0.3})
 	mat("walnut", "walnut", 1.0)
 	mat("walnut_dark", "walnut", 1.3, {albedo_color = Color(0.55, 0.5, 0.48)})
@@ -343,8 +357,8 @@ func finish(axis: String, face: float, side: float, a: float, b: float, h: float
 	for r in runs(a, b, h, holes):
 		var low: bool = r[2] == 0.0
 		match style:
-			"hotel":
-				seg("Wallpaper", axis, face + side * 0.004, r[0], r[1], 0.9 if low else r[2], r[3], 0.008, "wallpaper")
+			"hotel", "hotel2":
+				seg("Wallpaper", axis, face + side * 0.004, r[0], r[1], 0.9 if low else r[2], r[3], 0.008, "wallpaper2" if style == "hotel2" else "wallpaper")
 				if low:
 					var len_: float = r[1] - r[0]
 					seg("Panel", axis, face + side * 0.008, r[0], r[1], 0.0, 0.92, 0.016, "walnut_dark", 0.0, false, 2)
@@ -404,15 +418,16 @@ func door(room: String, pos: Vector3, roty: float, plate := true, locked := true
 	use("door_" + room, "Buksan", Vector3(0, 1.05, 0), Vector3(0.34, 2.1, 0.9))
 	at = back
 
-func painting(k: int, pos: Vector3, roty: float, w := 0.9) -> void:
+func painting(k: int, pos: Vector3, roty: float, w := 0.9) -> Node3D:
 	var back := at
-	group("Painting", back, pos, roty)
+	var g := group("Painting", back, pos, roty)
 	var h := w * 0.667
 	for s in [-1, 1]:
 		box("FrameV", Vector3(s * (w / 2 + 0.02), 0, 0.02), Vector3(0.05, h + 0.09, 0.04), "brass", 0, 0.012, false)
 		box("FrameH", Vector3(0, s * (h / 2 + 0.02), 0.02), Vector3(w + 0.09, 0.05, 0.04), "brass", 0, 0.012, false)
 	quad("Larawan", Vector3(0, 0, 0.012), Vector2(w, h), "painting%d" % k)
 	at = back
+	return g
 
 func cctv(n: String, pos: Vector3, target: Vector3, fov: float) -> void:
 	var back := at
@@ -451,13 +466,8 @@ func lobby() -> void:
 	box("Signage", Vector3(4.1, 2.95, 0.03), Vector3(1.3, 0.22, 0.03), "plastic_black", 0, 0.006, false)
 	label("SignText", Vector3(4.1, 2.95, 0.054), "D101 – D106", 0.16, Color(1.0, 0.8, 0.45)).shaded = false
 	# elevator
-	span("ElevLikod", Vector3(6.0, 0, 5.2), Vector3(6.2, 2.3, 6.7), "dark_metal")
-	for s in [-1, 1]:
-		box("ElevPinto", Vector3(6.0, 1.12, 5.95 + s * 0.372), Vector3(0.05, 2.24, 0.735), "steel", 0, 0.004)
-		box("ElevCasing", Vector3(5.98, 1.2, 5.95 + s * 0.85), Vector3(0.1, 2.4, 0.2), "blackmarble", 1, 0.008)
-	box("ElevTop", Vector3(5.98, 2.4, 5.95), Vector3(0.1, 0.22, 1.9), "blackmarble", 1, 0.008, false)
-	box("ElevPanel", Vector3(5.92, 1.15, 4.88), Vector3(0.02, 0.2, 0.09), "steel", 0, 0.004, false)
-	label("ElevNum", Vector3(5.925, 2.4, 5.95), "1", 0.12, Color(1, 0.25, 0.1), Vector3(0, -90, 0), "share-tech-mono").shaded = false
+	lift(1, Vector3(6.1, 0, 5.95))
+	at = L
 	# salamin na entrada
 	for x in [-3.0, -1.5, 0.0, 1.5, 3.0]:
 		box("Poste", Vector3(x, 1.5, 10.08), Vector3(0.07, 3.0, 0.1), "dark_metal", 0, 0.006)
@@ -722,11 +732,15 @@ func security() -> void:
 	span("Mesa", Vector3(-5.0, 0.72, -4.18), Vector3(-2.1, 0.76, -3.45), "grey_metal", 0, 0.006)
 	for x in [-4.95, -2.15]:
 		span("Paa", Vector3(x - 0.03, 0, -4.15), Vector3(x + 0.03, 0.72, -3.5), "dark_metal", 0, 0.004)
-	span("Rack", Vector3(-4.65, 1.02, -4.19), Vector3(-2.45, 1.98, -4.14), "dark_metal", 0, 0.006, false)
+	span("Rack", Vector3(-5.6, 1.02, -4.19), Vector3(-2.45, 1.98, -4.14), "dark_metal", 0, 0.006, false)
 	for i in 4:
 		var p := Vector3(-4.05 + (i % 2) * 1.0, 1.72 - (i / 2) * 0.46, -4.09)
 		box("Kaha%d" % (i + 1), p, Vector3(0.76, 0.44, 0.06), "plastic_black", 0, 0.01, false)
 		quad("Feed%d" % (i + 1), p + Vector3(0, 0, 0.0315), Vector2(0.72, 0.405), "screen_off")
+	for i in 2:   # para sa 2nd floor; patay pa sa unang gabi
+		var p := Vector3(-5.05, 1.72 - i * 0.46, -4.09)
+		box("Kaha%d" % (i + 5), p, Vector3(0.76, 0.44, 0.06), "plastic_black", 0, 0.01, false)
+		quad("Feed%d" % (i + 5), p + Vector3(0, 0, 0.0315), Vector2(0.72, 0.405), "screen_off")
 	omni(Vector3(-3.55, 1.45, -3.6), Color(0.6, 0.85, 0.95), 0.5, 2.6).name = "FeedLight"
 	box("Panel", Vector3(-3.55, 0.785, -3.75), Vector3(0.7, 0.05, 0.26), "plastic_black", 0, 0.012, false)
 	for i in 12:
@@ -887,7 +901,7 @@ func exterior() -> void:
 
 func probes() -> void:
 	group("Probes")
-	for p in [["Lobby", Vector3(0, 1.9, 5), Vector3(12.1, 3.9, 10.2), Vector3(0, -0.2, 0.8)], ["Hall", Vector3(4.1, 1.3, -11), Vector3(2.5, 2.7, 22.2), Vector3(0, 0.1, 0)], ["D106", Vector3(8, 1.3, -17.7), Vector3(5.4, 2.7, 5.2), Vector3.ZERO], ["Security", Vector3(-3.5, 1.3, -2.2), Vector3(4.8, 2.7, 4.2), Vector3.ZERO]]:
+	for p in [["Lobby", Vector3(0, 1.9, 5), Vector3(12.1, 3.9, 10.2), Vector3(0, -0.2, 0.8)], ["Hall", Vector3(4.1, 1.3, -11), Vector3(2.5, 2.7, 22.2), Vector3(0, 0.1, 0)], ["D106", Vector3(8, 1.3, -17.7), Vector3(5.4, 2.7, 5.2), Vector3.ZERO], ["Security", Vector3(-3.5, 1.3, -2.2), Vector3(4.8, 2.7, 4.2), Vector3.ZERO], ["Hall2", Vector3(56, 1.25, 5.95), Vector3(20.3, 2.6, 2.5), Vector3(0, 0.1, 0)], ["D205", Vector3(49.4, 1.3, 2.35), Vector3(5.4, 2.7, 4.8), Vector3.ZERO], ["Cab1", Vector3(7.0, 1.2, 5.95), Vector3(1.8, 2.4, 1.7), Vector3.ZERO], ["Cab2", Vector3(67.0, 1.2, 5.95), Vector3(1.8, 2.4, 1.7), Vector3.ZERO]]:
 		var r := ReflectionProbe.new()
 		r.size = p[2]
 		r.origin_offset = p[3]
@@ -897,3 +911,337 @@ func probes() -> void:
 		r.enable_shadows = false
 		r.max_distance = 30
 		put(r, "Probe" + p[0], p[1])
+
+# ---------------------------------------------------------------- ELEVATOR
+## Ang +X ay papasok sa cab. Pareho dapat ang dalawang palapag.
+func lift(n: int, pos: Vector3) -> void:
+	var back := at
+	var e := Elevator.new()
+	e.floor_no = n
+	put(e, "Elevator%d" % n, pos)
+	at = e
+	for k in [["PintoA", -1], ["PintoB", 1]]:
+		var d := Node3D.new()
+		put(d, k[0], Vector3(0, 0, k[1] * 0.372))
+		at = d
+		box("Dahon", Vector3(0, 1.13, 0), Vector3(0.05, 2.26, 0.742), "steel", 0, 0.004)
+		box("Gilid", Vector3(0, 1.13, -k[1] * 0.366), Vector3(0.056, 2.26, 0.012), "plastic_black", 0, 0.002, false)
+		at = e
+	for s in [-1, 1]:
+		box("Casing", Vector3(-0.12, 1.2, s * 0.85), Vector3(0.1, 2.4, 0.2), "blackmarble", 1, 0.008)
+	box("Itaas", Vector3(-0.12, 2.4, 0), Vector3(0.1, 0.22, 1.9), "blackmarble", 1, 0.008, false)
+	box("NumeroLikod", Vector3(-0.172, 2.4, 0), Vector3(0.006, 0.15, 0.24), "screen_off", 0, 0.002, false)
+	label("Numero", Vector3(-0.177, 2.4, 0), str(n), 0.12, Color(1, 0.25, 0.1), Vector3(0, -90, 0), "share-tech-mono").shaded = false
+	box("Panel", Vector3(-0.118, 1.15, -1.07), Vector3(0.02, 0.2, 0.09), "steel", 0, 0.004, false)
+	cyl("Buton", Vector3(-0.132, 1.17, -1.07), 0.018, 0.012, "led_blue", Vector3(0, 0, 90))
+	use("elev_call%d" % n, "Tawagin ang elevator", Vector3(-0.16, 1.15, -1.07), Vector3(0.12, 0.34, 0.24))
+	# loob
+	span("Sahig", Vector3(-0.1, -0.1, -0.85), Vector3(1.9, 0.0, 0.85), "blackmarble", 0, 0.0)
+	span("Kisame", Vector3(0.1, 2.35, -0.85), Vector3(1.9, 2.42, 0.85), "steel", 0, 0.0)
+	span("Likod", Vector3(1.85, 0, -0.85), Vector3(1.92, 2.4, 0.85), "walnut", 2, 0.0)
+	for s in [-1, 1]:
+		span("Tagiliran", Vector3(0.1, 0, s * 0.8), Vector3(1.9, 2.4, s * 0.86), "walnut", 2, 0.0)
+		span("Bakal", Vector3(0.1, 0, s * 0.788), Vector3(1.86, 0.16, s * 0.802), "steel", 0, 0.0, false)
+		span("Linya", Vector3(0.1, 1.02, s * 0.79), Vector3(1.86, 1.04, s * 0.802), "brass", 0, 0.0, false)
+		cyl("Riles", Vector3(1.0, 0.92, s * 0.74), 0.016, 1.45, "brass", Vector3(0, 0, 90))
+		for x in [0.4, 1.6]:
+			cyl("RilesPaa", Vector3(x, 0.92, s * 0.77), 0.008, 0.06, "brass", Vector3(90, 0, 0), -1, 8)
+	span("HarapTaas", Vector3(0.1, 2.27, -0.85), Vector3(0.13, 2.4, 0.85), "steel", 0, 0.0, false)
+	label("NumeroLoob", Vector3(0.136, 2.315, 0), str(n), 0.075, Color(1, 0.25, 0.1), Vector3(0, 90, 0), "share-tech-mono").shaded = false
+	box("ButonPanel", Vector3(0.52, 1.25, -0.793), Vector3(0.17, 0.42, 0.012), "steel", 0, 0.004, false)
+	for i in 2:
+		cyl("Buton%d" % (i + 1), Vector3(0.52, 1.18 + i * 0.12, -0.784), 0.026, 0.012, "plastic_white", Vector3(90, 0, 0))
+		label("ButonText%d" % (i + 1), Vector3(0.52, 1.18 + i * 0.12, -0.7765), str(i + 1), 0.036, Color(0.08, 0.08, 0.1), Vector3.ZERO, "inter-semibold")
+	use("elev_go%d" % n, "Pindutin ang 2" if n == 1 else "Pindutin ang 1", Vector3(0.52, 1.25, -0.74), Vector3(0.26, 0.5, 0.14))
+	box("SalaminFrame", Vector3(1.843, 1.5, 0), Vector3(0.012, 1.4, 1.3), "brass", 0, 0.004, false)
+	var m := Salamin.new()
+	m.size = Vector2(1.2, 1.3)
+	var q := QuadMesh.new()
+	q.size = m.size
+	m.mesh = q
+	put(m, "SalaminElev%d" % n, Vector3(1.835, 1.5, 0))
+	m.rotation_degrees.y = -90
+	fixture("ElevIlaw", "elev", Vector3(1.0, 2.34, 0))
+	box("GlowPanel", Vector3(0, 0, 0), Vector3(0.9, 0.02, 0.7), "tube", 0, 0.004, false)
+	omni(Vector3(0, -0.14, 0), Color(1.0, 0.9, 0.76), 1.15, 3.2, true, 0.2)
+	at = back
+
+# ---------------------------------------------------------------- PASKO (Gabi 2)
+func parol(n: String, zone: String, pos: Vector3, roty: float, size := 1.0, light := 0.8) -> void:
+	var back := at
+	var f := ParolIlaw.new()
+	f.zone = zone
+	put(f, n, pos)
+	f.rotation_degrees.y = roty
+	at = f
+	model("Modelo", "parol", Vector3.ZERO, 0, Vector3.ONE * size)
+	cyl("Tali", Vector3(0, size * 0.5 + 0.3, 0), 0.004, 0.6, "dark_metal", Vector3.ZERO, -1, 6)
+	omni(Vector3(0, 0, 0.35), Color(1.0, 0.5, 0.3), light, 4.0)
+	at = back
+
+## Christmas lights na nakasabit mula a hanggang b.
+func bombilya(zone: String, pts: Array, per_metre := 7.0, sag := 0.1, garland := false) -> void:
+	var back := at
+	var f := ParolIlaw.new()
+	f.zone = zone
+	put(f, "Bombilya", Vector3.ZERO)
+	at = f
+	for leafy in ([false, true] if garland else [false]):
+		var g := Garland.new()
+		g.points = PackedVector3Array(pts)
+		g.per_metre = per_metre
+		g.sag = sag
+		g.leaves = leafy
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if leafy:
+			g.material_override = M["dahon"]
+		else:
+			var sm := ShaderMaterial.new()
+			sm.shader = load("res://shaders/bombilya.gdshader")
+			g.material_override = sm
+		put(g, "Dahon" if leafy else "Ilawan", Vector3.ZERO)
+	at = back
+
+func pasko() -> void:
+	group("Pasko")
+	var P := at
+	P.visible = false
+	parol("ParolA", "pasko", Vector3(-2.0, 2.7, 8.3), 180, 1.35)
+	parol("ParolB", "pasko", Vector3(2.0, 2.7, 8.3), 180, 1.35)
+	parol("ParolC", "pasko", Vector3(1.5, 2.55, 3.6), 20, 1.1, 0.6)
+	bombilya("pasko", [Vector3(-4.2, 1.03, 2.625), Vector3(-2.4, 1.03, 2.625), Vector3(-0.6, 1.03, 2.625), Vector3(1.2, 1.03, 2.625)], 7.0, 0.13, true)
+	bombilya("pasko", [Vector3(-3.0, 2.95, 9.96), Vector3(-1.0, 2.95, 9.96), Vector3(1.0, 2.95, 9.96), Vector3(3.0, 2.95, 9.96)], 6.0, 0.22, true)
+	bombilya("pasko", [Vector3(2.85, 0.1, 0.1), Vector3(2.85, 2.7, 0.1), Vector3(5.35, 2.7, 0.1), Vector3(5.35, 0.1, 0.1)], 7.0, 0.0, true)
+	box("SwitchPlate", Vector3(2.45, 1.25, 0.014), Vector3(0.09, 0.13, 0.012), "plastic_white", 0, 0.004, false)
+	box("Switch", Vector3(2.45, 1.25, 0.024), Vector3(0.03, 0.05, 0.012), "plastic_white", 0, 0.004, false)
+	use("parol_switch", "Buksan ang mga parol", Vector3(2.45, 1.25, 0.06), Vector3(0.24, 0.3, 0.14), false)
+
+# ---------------------------------------------------------------- IKALAWANG PALAPAG
+const F2 := 60.0
+
+func second_floor() -> void:
+	group("Floor2")
+	var H := at
+	var z0 := 4.85
+	var z1 := 7.05
+	var h := 2.5
+	var xw := F2 - 14.0
+	var xe := F2 + 6.0
+	span("Sahig", Vector3(xw - 0.2, -0.1, z0 - 0.2), Vector3(xe, 0, z1 + 0.2), "walnut_dark", 1)
+	box("Carpet", Vector3((xw + xe) / 2, 0.006, 5.95), Vector3(xe - xw - 0.1, 0.014, 2.0), "carpet2", 1, 0.004, false)
+	span("Kisame", Vector3(xw - 0.2, h, z0 - 0.2), Vector3(xe + 0.2, h + 0.1, z1 + 0.2), "plaster")
+	var north := [F2 - 10.5, F2 - 4.0, F2 + 1.5]     # D205, D203, D201
+	var south := [F2 - 7.0, F2 - 1.2]                 # D204, D202
+	var hole := func(xs: Array, pad: float, top: float) -> Array: return xs.map(func(x: float) -> Array: return [x - 0.45 - pad, x + 0.45 + pad, top])
+	wall("x", z0 - 0.1, xw - 0.2, xe + 0.2, h, hole.call(north, 0.065, 2.165))
+	finish("x", z0, 1, xw, xe, h, "hotel2", hole.call(north, 0.14, 2.24))
+	wall("x", z1 + 0.1, xw - 0.2, xe + 0.2, h, hole.call(south, 0.065, 2.165))
+	finish("x", z1, -1, xw, xe, h, "hotel2", hole.call(south, 0.14, 2.24))
+	wall("z", xw - 0.1, z0 - 0.2, z1 + 0.2, h)
+	finish("z", xw, 1, z0, z1, h, "hotel2")
+	wall("z", xe + 0.1, z0 - 0.2, z1 + 0.2, h, [[5.2, 6.7, 2.3]])
+	finish("z", xe, -1, z0, z1, h, "hotel2", [[5.0, 6.9, 2.5]])
+	for i in 3:
+		door("D20%d" % [5, 3, 1][i], Vector3(north[i], 0, z0 - 0.1), 90)
+	for i in 2:
+		door("D20%d" % [4, 2][i], Vector3(south[i], 0, z1 + 0.1), -90)
+	for x in [north[1], north[2]]:
+		span("Likod", Vector3(x - 0.6, 0, z0 - 0.7), Vector3(x + 0.6, 2.3, z0 - 0.22), "screen_off")
+	for x in south:
+		span("Likod", Vector3(x - 0.6, 0, z1 + 0.22), Vector3(x + 0.6, 2.3, z1 + 0.7), "screen_off")
+	lift(2, Vector3(xe + 0.1, 0, 5.95))
+	at = H
+	box("Signage", Vector3(F2 + 3.7, 2.16, z0 + 0.03), Vector3(1.3, 0.2, 0.03), "plastic_black", 0, 0.006, false)
+	label("SignText", Vector3(F2 + 3.7, 2.16, z0 + 0.05), "D201 – D205", 0.14, Color(1.0, 0.8, 0.45)).shaded = false
+	# ilaw
+	for x in [F2 + 3.4, F2 + 0.2, F2 - 2.6, F2 - 5.5, F2 - 8.6, F2 - 12.6]:
+		sconce("f2", Vector3(x, 1.72, z0 + 0.009), 0, 0.95)
+	for x in [F2 + 2.4, F2 + 0.4, F2 - 3.4, F2 - 5.2, F2 - 9.6]:
+		sconce("f2", Vector3(x, 1.72, z1 - 0.009), 180, 0.95)
+	for x in [F2 + 4.6, F2 - 1.0, F2 - 6.6]:
+		downlight("f2", Vector3(x, h - 0.005, 5.95), 1.5, 40)
+	emergency2(Vector3(xe - 0.02, 2.36, 4.98), -90)
+	emergency2(Vector3(F2 - 6.2, 2.3, z1 - 0.03), 180)
+	painting(3, Vector3(F2 - 1.2, 1.62, z0 + 0.01), 0, 0.8)
+	painting(1, Vector3(F2 - 7.0, 1.62, z0 + 0.01), 0, 0.85)
+	painting(2, Vector3(F2 + 4.6, 1.62, z1 - 0.01), 180, 0.85)
+	painting(1, Vector3(F2 - 4.4, 1.62, z1 - 0.01), 180, 0.8).rotation_degrees.z = 4
+	bombilya("f2pasko", [Vector3(F2 + 5.95, 2.32, z0 + 0.09), Vector3(F2 + 3.0, 2.32, z0 + 0.09), Vector3(F2, 2.32, z0 + 0.09), Vector3(F2 - 3.0, 2.32, z0 + 0.09), Vector3(F2 - 6.0, 2.32, z0 + 0.09)], 5.0, 0.12, true)
+	parol("ParolF2", "f2pasko", Vector3(F2 + 2.9, 1.98, z1 - 0.2), 180, 0.55, 0.5)
+	box("Mesita", Vector3(F2 - 2.6, 0.78, z1 - 0.18), Vector3(0.8, 0.03, 0.28), "blackmarble", 0, 0.008)
+	for s in [-0.34, 0.34]:
+		box("MesitaPaa", Vector3(F2 - 2.6 + s, 0.38, z1 - 0.18), Vector3(0.02, 0.77, 0.2), "brass", 0, 0.004, false)
+	model("MesitaVase", "GlassVaseFlowers", Vector3(F2 - 2.6, 0.795, z1 - 0.18), 30)
+	cart(Vector3(F2 + 3.9, 0, z1 - 0.36))
+	at = H
+	renovation(xw, z0, z1, h)
+	at = H
+	punch_clock(xw, h)
+	at = H
+	cctv("CAM5", Vector3(xe - 0.35, 2.28, 6.85), Vector3(F2 - 12.0, 0.75, 5.9), 44)
+	cctv("CAM6", Vector3(F2 - 2.4, 2.28, 6.85), Vector3(xe, 0.75, 5.8), 64)
+	at = H
+	# time card na lilitaw sa elevator
+	box("IyongCard", Vector3(F2 + 7.05, 0.006, 5.62), Vector3(0.13, 0.003, 0.24), "paper", 0, 0.0, false).rotation_degrees.y = 28
+	(at.get_node("IyongCard") as Node3D).visible = false
+	use("my_card", "Pulutin ang time card", Vector3(F2 + 7.05, 0.08, 5.62), Vector3(0.4, 0.18, 0.44), false)
+	# tuwalyang iniwan sa tapat ng D203
+	group("TuwalyaD203", H, Vector3(north[1], 0.02, z0 + 0.24))
+	for i in 3:
+		box("Tupi", Vector3(0, 0.035 + i * 0.062, 0), Vector3(0.36 - i * 0.01, 0.06, 0.26), "tuwalya", 0, 0.026, false)
+	at.visible = false
+	d205()
+
+func emergency2(pos: Vector3, roty: float) -> void:
+	var before := at.get_child_count()
+	emergency(pos, roty)
+	(at.get_child(before) as LightFixture).zone = "f2emer"
+
+func cart(pos: Vector3) -> void:
+	group("Cart", at, pos)
+	for y in [0.2, 0.55, 0.93]:
+		box("Estante", Vector3(0, y, 0), Vector3(0.86, 0.025, 0.46), "grey_metal", 0, 0.006, false)
+	for x in [-0.41, 0.41]:
+		for z in [-0.21, 0.21]:
+			cyl("Haligi", Vector3(x, 0.53, z), 0.011, 0.86, "steel", Vector3.ZERO, -1, 10)
+			cyl("Gulong", Vector3(x, 0.06, z), 0.055, 0.03, "plastic_black", Vector3(90, 0, 0))
+	box("Bag", Vector3(0.62, 0.56, 0), Vector3(0.34, 0.72, 0.4), "navy_fabric", 0, 0.05, false)
+	cyl("Hawakan", Vector3(-0.5, 0.98, 0), 0.012, 0.44, "steel", Vector3(90, 0, 0))
+	for i in 5:
+		box("TuwalyaLuma", Vector3(-0.2, 0.6 + i * 0.056, 0), Vector3(0.36, 0.054, 0.3), "tuwalya", 0, 0.022, false)
+	for i in 4:
+		box("Kobre", Vector3(0.2, 0.245 + i * 0.052, 0), Vector3(0.38, 0.05, 0.34), "linen", 0, 0.02, false)
+	for i in 6:
+		cyl("Shampoo", Vector3(0.12 + (i % 3) * 0.07, 0.615, -0.08 + (i / 3) * 0.1), 0.018, 0.1, "plastic_white" if i % 2 else "navy_fabric", Vector3.ZERO, 0.014, 12)
+	var g := at
+	group("Tuwalya", g, Vector3(-0.12, 0.945, 0))
+	for i in 3:
+		box("Tupi", Vector3(0, 0.032 + i * 0.06, 0), Vector3(0.36, 0.058, 0.28), "tuwalya", 0, 0.026, false)
+	at = g
+	use("towels", "Kunin ang mga tuwalya", Vector3(-0.12, 1.02, 0), Vector3(0.5, 0.3, 0.42), false)
+	blocker("CartBlock", Vector3(0.12, 0.5, 0), Vector3(1.3, 1.0, 0.48))
+
+## Dulo ng hallway: tigil na renovation, may nakasabit na plastic.
+func renovation(xw: float, z0: float, z1: float, h: float) -> void:
+	var x := F2 - 8.0
+	cyl("Tubo", Vector3(x, h - 0.05, 5.95), 0.014, z1 - z0, "steel", Vector3(90, 0, 0))
+	model("Plastic1", "kurtina", Vector3(x, 0.05, z0 + 0.37), 90, Vector3(0.62, h - 0.12, 0.6), "plastic_sheet")
+	model("Plastic2", "kurtina", Vector3(x, 0.05, z1 - 0.37), 90, Vector3(0.62, h - 0.12, 0.6), "plastic_sheet")
+	# hagdan na nakasandal at mga timba
+	var back := at
+	group("Hagdan", back, Vector3(F2 - 8.9, 0, z1 - 0.2))
+	at.rotation_degrees.x = 7
+	for s in [-1, 1]:
+		box("Poste", Vector3(s * 0.2, 1.0, 0), Vector3(0.04, 2.0, 0.025), "steel", 0, 0.004, false)
+	for i in 6:
+		box("Baitang", Vector3(0, 0.25 + i * 0.3, 0), Vector3(0.38, 0.025, 0.06), "steel", 0, 0.004, false)
+	at = back
+	blocker("HagdanBlock", Vector3(F2 - 8.9, 1.0, z1 - 0.12), Vector3(0.5, 2.0, 0.24))
+	for p in [[-9.5, 0.17, "plastic_white"], [-9.28, 0.13, "grey_metal"]]:
+		cyl("Timba", Vector3(F2 + p[0], p[1], z1 - 0.2), p[1] * 0.78, p[1] * 2.0, p[2], Vector3.ZERO, p[1] * 0.9)
+
+func punch_clock(xw: float, _h: float) -> void:
+	var H := at
+	group("PunchClock", H, Vector3(xw + 0.03, 1.42, 5.42), 90)
+	box("Kaha", Vector3(0, 0, 0.09), Vector3(0.36, 0.56, 0.18), "walnut", 2, 0.012)
+	box("Bubong", Vector3(0, 0.3, 0.1), Vector3(0.42, 0.05, 0.22), "walnut_dark", 2, 0.012, false)
+	box("Bibig", Vector3(0, -0.2, 0.2), Vector3(0.2, 0.09, 0.05), "lumang_metal", 0, 0.008, false)
+	box("Hiwa", Vector3(0, -0.175, 0.226), Vector3(0.12, 0.01, 0.004), "screen_off", 0, 0.0, false)
+	cyl("Bezel", Vector3(0, 0.08, 0.186), 0.142, 0.02, "brass", Vector3(90, 0, 0), -1, 48)
+	quad("Dial", Vector3(0, 0.08, 0.1975), Vector2(0.25, 0.25), "dial")
+	for k in [["KamayOras", 0.062, 0.0095, 0.2], ["KamayMinuto", 0.096, 0.0065, 0.2025]]:
+		var g := at
+		group(k[0], g, Vector3(0, 0.08, k[3]))
+		box("Kamay", Vector3(0, k[1] * 0.42, 0), Vector3(k[2], k[1] * 1.15, 0.002), "plastic_black", 0, 0.0, false)
+		at = g
+	var g := at
+	group("Susi", g, Vector3(0.2, 0.08, 0.1))
+	cyl("Baras", Vector3(0.01, 0, 0), 0.008, 0.05, "brass", Vector3(0, 0, 90))
+	box("Tenga", Vector3(0.045, 0, 0), Vector3(0.008, 0.075, 0.028), "brass", 0, 0.006, false)
+	at = g
+	use("punch", "Hawakan ang E para ikutin ang orasan", Vector3(0, 0, 0.16), Vector3(0.52, 0.66, 0.36), false, 13.0).keep = true
+	at = H
+	# lalagyan ng time card
+	group("CardRack", H, Vector3(xw + 0.03, 1.4, 6.25), 90)
+	box("Likod", Vector3(0, 0.03, 0.02), Vector3(0.5, 0.78, 0.04), "lumang_metal", 0, 0.006, false)
+	for r in 5:
+		for c in 2:
+			var p := Vector3(-0.115 + c * 0.23, 0.24 - r * 0.125, 0.0)
+			if not (r == 2 and c == 1):
+				box("Card", p + Vector3(0, 0.022, 0.05), Vector3(0.15, 0.13, 0.003), "lumang_papel", 0, 0.0, false).rotation_degrees.x = -10
+			box("Bulsa", p + Vector3(0, -0.02, 0.066), Vector3(0.2, 0.066, 0.004), "lumang_metal", 0, 0.002, false)
+	var rack := at
+	group("RamonCard", rack, Vector3(0.115, 0.02, 0.052))
+	box("Card", Vector3(0, 0.022, 0), Vector3(0.15, 0.15, 0.003), "paper", 0, 0.0, false).rotation_degrees.x = -10
+	at = rack
+	label("RackText", Vector3(0, 0.375, 0.043), "TIME CARDS", 0.05, Color(0.85, 0.75, 0.5), Vector3.ZERO, "inter-semibold")
+	use("timecard", "Basahin ang time card", Vector3(0.06, 0.02, 0.08), Vector3(0.4, 0.34, 0.24), false)
+	at = H
+	fixture("IlawOrasan", "f2clock", Vector3(xw + 0.02, 2.12, 5.8), 90)
+	box("Kaha", Vector3(0, 0, 0.05), Vector3(0.34, 0.05, 0.09), "lumang_metal", 0, 0.01, false)
+	cyl("GlowTube", Vector3(0, -0.03, 0.05), 0.012, 0.28, "tube", Vector3(0, 0, 90))
+	spot(Vector3(0, -0.05, 0.12), Color(0.8, 0.93, 1.0), 1.6, 4.2, 58, true, Vector3(-68, 180, 0))
+	at = H
+
+# ---------------------------------------------------------------- D205 (naging bodega)
+func d205() -> void:
+	group("D205")
+	var R := at
+	var x0 := F2 - 13.4
+	var x1 := F2 - 8.0
+	var z0 := 0.0
+	var z1 := 4.65
+	span("Sahig", Vector3(x0 - 0.2, -0.1, z0 - 0.2), Vector3(x1 + 0.2, 0.004, z1), "room_carpet")
+	span("Kisame", Vector3(x0 - 0.2, 2.6, z0 - 0.2), Vector3(x1 + 0.2, 2.7, z1), "plaster")
+	wall("z", x0 - 0.1, z0 - 0.2, z1, 2.6)
+	wall("z", x1 + 0.1, z0 - 0.2, z1, 2.6)
+	wall("x", z0 - 0.1, x0, x1, 2.6)
+	finish("z", x0, 1, z0, z1, 2.6, "room")
+	finish("z", x1, -1, z0, z1, 2.6, "room")
+	finish("x", z0, 1, x0, x1, 2.6, "room")
+	finish("x", z1, -1, x0, x1, 2.6, "room", [[F2 - 11.0, F2 - 10.0, 2.18]])
+	span("Tapal", Vector3(x0, 2.5, z1), Vector3(x1, 2.7, z1 + 0.2), "plaster")
+	# mesa ng dating night auditor
+	var dx := F2 - 10.4
+	span("Mesa", Vector3(dx - 0.75, 0.73, 0.12), Vector3(dx + 0.75, 0.77, 0.86), "walnut", 2, 0.008)
+	for s in [-0.52, 0.52]:
+		span("Drawer", Vector3(dx + s - 0.2, 0.02, 0.16), Vector3(dx + s + 0.2, 0.73, 0.8), "walnut_dark", 2, 0.006)
+		for y in [0.18, 0.4, 0.62]:
+			box("Pull", Vector3(dx + s, y, 0.81), Vector3(0.12, 0.014, 0.02), "brass", 0, 0.005, false)
+	fixture("LamparaD205", "d205", Vector3(dx - 0.5, 0.775, 0.36))
+	model("Lampara", "IridescenceLamp", Vector3.ZERO)
+	ball("GlowBulb", Vector3(0, 0.4, 0), 0.035, "bulb")
+	omni(Vector3(0, 0.46, 0.05), WARM, 1.5, 4.8, true)
+	at = R
+	group("NightLog", R, Vector3(dx + 0.02, 0.775, 0.55), -6)
+	for s in [-1, 1]:
+		var pg := box("Pahina", Vector3(s * 0.108, 0.012, 0), Vector3(0.21, 0.02, 0.29), "lumang_papel", 0, 0.004, false)
+		pg.rotation_degrees.z = s * 3.0
+		for i in 9:
+			box("Sulat", Vector3(s * 0.108, 0.0235 + 0.0052, -0.11 + i * 0.026), Vector3(0.16 - randf() * 0.05, 0.0006, 0.004), "plastic_black", 0, 0.0, false).rotation_degrees.z = s * 3.0
+	box("Pabalat", Vector3(0, 0.003, 0), Vector3(0.45, 0.006, 0.31), "red", 0, 0.002, false)
+	at = R
+	use("nightlog", "Basahin ang lumang night log", Vector3(dx + 0.02, 0.83, 0.55), Vector3(0.5, 0.2, 0.36))
+	group("MusicBox", R, Vector3(dx + 0.52, 0.77, 0.42), -18)
+	box("Kahon", Vector3(0, 0.035, 0), Vector3(0.16, 0.07, 0.11), "walnut", 2, 0.006, false)
+	box("Takip", Vector3(0, 0.115, -0.058), Vector3(0.16, 0.1, 0.012), "walnut_dark", 2, 0.004, false).rotation_degrees.x = -14
+	cyl("Silindro", Vector3(0, 0.074, 0.005), 0.016, 0.1, "brass", Vector3(0, 0, 90))
+	at = R
+	# mga gamit na tinakpan ng tela
+	for k in [[Vector3(x0 + 0.75, 0.42, 1.2), Vector3(1.0, 0.84, 1.3)], [Vector3(x1 - 0.65, 0.3, 1.0), Vector3(0.9, 0.6, 1.5)]]:
+		box("Tinakpan", k[0], k[1], "linen", 0, 0.09)
+	model("Tela1", "kumot", Vector3(x0 + 0.75, 0.85, 1.2), 90, Vector3(0.7, 1.3, 0.72), "linen")
+	model("Silya1", "SheenChair", Vector3(x0 + 0.7, 0, 3.0), 70)
+	blocker("SilyaBlock", Vector3(x0 + 0.7, 0.4, 3.0), Vector3(0.8, 0.8, 0.8))
+	for k in [[x1 - 0.42, 0.21, 2.6, 0.62, 12], [x1 - 0.45, 0.63, 2.58, 0.56, -8], [x1 - 0.4, 0.2, 3.5, 0.58, 5], [x1 - 1.0, 0.17, 3.95, 0.5, 30]]:
+		var c := box("Kahon", Vector3(k[0], k[1], k[2]), Vector3(k[3], 0.4, k[3] * 0.8), "karton", 0, 0.008)
+		c.rotation_degrees.y = k[4]
+	painting(3, Vector3(x0 + 0.12, 0.42, 4.1), 90, 0.9)
+	parol("ParolLuma", "d205", Vector3(x1 - 0.5, 1.13, 2.55), -60, 0.42, 0.15)
+	painting(1, Vector3(dx, 1.75, 0.012), 0, 1.0)
+	use("musicbox", "Isara ang music box", Vector3(dx + 0.52, 0.84, 0.42), Vector3(0.24, 0.22, 0.2), false)
+	fixture("KisameD205", "f2sira", Vector3(F2 - 10.6, 2.58, 2.6))
+	cyl("Base", Vector3.ZERO, 0.17, 0.03, "brass")
+	cyl("GlowDome", Vector3(0, -0.03, 0), 0.14, 0.04, "shade", Vector3.ZERO, 0.16)
+	omni(Vector3(0, -0.2, 0), WARM, 0.6, 4.0)
+	at = R
