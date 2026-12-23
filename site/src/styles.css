@@ -32,7 +32,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 84px; background: var(--walnut-deep); scrollbar-color: var(--brass-deep) var(--walnut-deep); }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; background: var(--walnut-deep); scrollbar-color: var(--brass-deep) var(--walnut-deep); }
 body { margin: 0; font: 400 1.1875rem/1.55 var(--text); color: var(--cream); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-variant-numeric: lining-nums; }
 h1, h2, h3, p, dl, dd, ol, ul, figure { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
@@ -217,7 +217,7 @@ a:hover { text-decoration-thickness: 2px; }
 .side ol { margin-top: 24px; counter-reset: s; display: grid; gap: 11px; max-width: 32em; }
 .side li { counter-increment: s; display: grid; grid-template-columns: 1.5em 1fr; }
 .side li::before { content: counter(s); font-weight: 700; color: var(--brass); }
-.checkin__note { max-width: 44em; color: #d8c7a4; }
+.checkin__note { max-width: 38em; color: #d8c7a4; }
 .checkin__note + .checkin__note { margin-top: 0.6em; }
 
 /* ---------- 5. morning ---------- */
