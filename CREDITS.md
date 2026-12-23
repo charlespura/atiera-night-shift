@@ -21,3 +21,7 @@ Marcellus, Inter, and Share Tech Mono, under the SIL Open Font License. The lice
 ## Logo
 
 The ATIÉRA logo comes from the ATIERA Hotel & Restaurant project by Charles Pura.
+
+## Music
+
+"Stille Nacht" by Franz Xaver Gruber (1818) is in the public domain. The version in the game was generated in code.
