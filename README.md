@@ -1,5 +1,10 @@
 # ATIÉRA: Night Shift
 
+**Created and directed by [Charles Pura](https://github.com/charlespura).**
+
+> [!WARNING]
+> **Spoilers:** the code in this repository contains the whole story, including both endings. Play the game first.
+
 A first-person horror-mystery game set in the ATIÉRA Hotel. You are the night auditor. Room D106 is out of order, nobody has checked in there for weeks, and at 12:13 AM it calls the front desk.
 
 ![Title screen](docs/screenshots/title.jpg)
@@ -111,4 +116,10 @@ The robot walks, looks, presses E, and clicks through the full story, including 
 
 ## Credits
 
-Third-party models and fonts are listed in [CREDITS.md](CREDITS.md). Everything else (hotel, textures, sounds, characters, code) was made for this project with Claude.
+Game idea and direction: **Charles Pura**. The hotel, its name, and its front desk system come from his ATIERA Hotel & Restaurant project.
+
+Third-party models and fonts are listed in [CREDITS.md](CREDITS.md). Everything else was made for this game.
+
+## Copyright
+
+© 2026 Charles Pura. All rights reserved. You can read the code and play the game, but you can't copy, reuse, or sell it without permission. See [LICENSE](LICENSE).
