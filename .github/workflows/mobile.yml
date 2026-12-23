@@ -1,5 +1,6 @@
 # Builds the phone versions: the Android APK and the Xcode project for iPhone.
-# The results go to a draft release named phone-test, which only people with access to the repo can see.
+# The results go to a draft release named phone-test, which only people who can edit the repo can see.
+# Nothing is saved as a workflow artifact, because anyone can download those from a public repo.
 # Run it from the Actions tab: Mobile > Run workflow.
 name: Mobile
 
@@ -50,20 +51,6 @@ jobs:
       - name: Build the APK and the Xcode project
         run: ./packaging/build-mobile.sh
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android
-          path: build/android/ATIERA_Night_Shift.apk
-          compression-level: 0
-          retention-days: 14
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: iphone-xcode
-          path: build/ATIERA_Night_Shift_iPhone_Xcode.zip
-          compression-level: 0
-          retention-days: 14
-
       - name: Put them in the draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,16 +59,12 @@ jobs:
           gh release upload phone-test build/android/ATIERA_Night_Shift.apk build/ATIERA_Night_Shift_iPhone_Xcode.zip --clobber
 
       - name: Build a copy for the emulator
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sed -i 's/^architectures\/arm64-v8a=true/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=false/architectures\/x86_64=true/' export_presets.cfg
           ./packaging/build-mobile.sh emulator
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: emulator-apk
-          path: build/emulator/night-shift.apk
-          compression-level: 0
-          retention-days: 3
+          gh release upload phone-test build/emulator/night-shift.apk --clobber
 
   emulator:
     needs: android
@@ -89,10 +72,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: emulator-apk
-          path: build/emulator
+      - name: Get the emulator copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download phone-test --pattern night-shift.apk --dir build/emulator
       - name: Let the emulator use the processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -124,10 +107,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: iphone-xcode
-          path: build
+      - name: Get the Xcode project
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download phone-test --pattern 'ATIERA_Night_Shift_iPhone_Xcode.zip' --dir build
       - name: Build the iPhone app without signing
         run: |
           cd build && unzip -q ATIERA_Night_Shift_iPhone_Xcode.zip -d xcode
