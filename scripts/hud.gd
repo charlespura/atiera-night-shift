@@ -210,11 +210,11 @@ func _build_note() -> void:
 	s.shadow_color = Color(0, 0, 0, 0.6)
 	s.shadow_size = 24
 	p.add_theme_stylebox_override("panel", s)
-	_place(p, 0.5, 0.5, Rect2(-250, -300, 500, 560), _note)
+	_place(p, 0.5, 0.5, Rect2(-250, -334, 500, 624), _note)
 	p.rotation_degrees = -0.8
 	_note_text = _label("", 20, Color(0.13, 0.12, 0.16), _reg)
 	_note_text.position = Vector2(42, 38)
-	_note_text.size = Vector2(416, 490)
+	_note_text.size = Vector2(416, 554)
 	_note_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note_text.add_theme_constant_override("line_spacing", 5)
 	p.add_child(_note_text)
@@ -228,7 +228,7 @@ func note(s: String) -> void:
 	_note_text.text = s
 	# paliitin ang sulat kung mahaba, para kasya sa papel
 	var fs := 20
-	while fs > 13 and _reg.get_multiline_string_size(tr(s), HORIZONTAL_ALIGNMENT_LEFT, 416, fs).y + tr(s).count("\n") * 5.0 + 24.0 > 490.0:
+	while fs > 13 and _reg.get_multiline_string_size(tr(s), HORIZONTAL_ALIGNMENT_LEFT, 416, fs).y + tr(s).count("\n") * 5.0 + 20.0 > 554.0:
 		fs -= 1
 	_note_text.add_theme_font_size_override("font_size", fs)
 	_sub.text = ""

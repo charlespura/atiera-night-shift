@@ -7,7 +7,7 @@ on:
     inputs:
       version:
         description: Version to publish
-        default: v0.2.0
+        default: v0.1.0
         required: true
       publish:
         description: Publish the release (untick to only test the build)

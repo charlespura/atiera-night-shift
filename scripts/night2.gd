@@ -444,6 +444,7 @@ func old_log() -> void:
 	hud.say("Huwag kang gagalaw.", 2.4)
 	await stroll(auditor, gate + Vector3(0, 0, -0.12), 1.25)
 	Sfx.loop("breath", -9.0, 0.6)
+	auditor.get_node("AninagLalaki").visible = true
 	var t := 0.0
 	var seen := 0.0
 	while t < 9.0 and seen < 2.6:
@@ -456,6 +457,7 @@ func old_log() -> void:
 		auditor.pose("tilt", 0.42 * smoothstep(0.7, 2.2, seen))
 	auditor.pose("tilt", 0.0)
 	Sfx.stop_loop("breath", 0.6)
+	auditor.get_node("AninagLalaki").visible = false
 	await stroll(auditor, gate + Vector3(-2.4, 0, 0.8), 1.1)
 	Sfx.play("power_down", -2.0)
 	auditor.hide_away()
