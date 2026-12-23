@@ -87,7 +87,7 @@ godot --path . --rendering-method mobile --resolution 1584x720 -- --mobile
 
 - **Graphics:** Low, Medium, and High draw the 3D picture at up to 540, 720, and 960 lines. If the phone can't keep up, the game lowers that by itself. Text and buttons always stay sharp.
 - **Build:** `packaging/build-mobile.sh` makes the Android APK and the Xcode project for iPhone. The **Mobile** workflow does the same on GitHub, opens the game in an Android emulator, and puts everything in a draft release named `phone-test`.
-- **iPhone:** the **iPhone** workflow checks that the Xcode project builds on a Mac. To play it, unzip `ATIERA_Night_Shift_iPhone_Xcode.zip` on a Mac, open the `.xcodeproj` in Xcode, choose your own team under **Signing & Capabilities**, connect the iPhone, and press **Run**. With a free Apple account the app stops opening after 7 days until you run it again.
+- **iPhone:** the **iPhone** workflow checks that the Xcode project builds on a Mac. To play it, unzip `ATIERA_Night_Shift_iPhone_Xcode.zip` on a Mac, open the `.xcodeproj` in Xcode 26 or newer, choose your own team under **Signing & Capabilities**, connect the iPhone, and press **Run**. With a free Apple account the app stops opening after 7 days until you run it again.
 - **Signing key:** the APK is signed with `packaging/android-test.keystore`, a test key that anyone can see here. Make a private key before the real Android release and never put it in the repo.
 
 ## Landing page

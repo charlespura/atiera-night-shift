@@ -21,6 +21,8 @@ jobs:
         run: gh release download phone-test --pattern 'ATIERA_Night_Shift_iPhone_Xcode.zip' --dir build
       - name: Build the iPhone app without signing
         run: |
+          set -o pipefail   # without this, a failed build would still look like it passed
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"   # Godot 4.8 needs Xcode 26
           cd build && unzip -q ATIERA_Night_Shift_iPhone_Xcode.zip -d xcode
           cd "$(dirname "$(find xcode -name '*.xcodeproj' | head -1)")"
           xcodebuild -version
