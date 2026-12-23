@@ -50,6 +50,7 @@ export function Nav({ open, t, lang, setLang }: Props) {
       <nav className="nav__links">
         <a href="#front-desk">{t.nav.desk}</a>
         <a href="#cameras">{t.nav.cameras}</a>
+        <a href="#nights">{t.nav.nights}</a>
         {open && <a href={LINKS.repo}>{t.nav.source}</a>}
       </nav>
       <div className="nav__lang" role="group" aria-label={t.nav.language}>

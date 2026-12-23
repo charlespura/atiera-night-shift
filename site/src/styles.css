@@ -204,7 +204,40 @@ a:hover { text-decoration-thickness: 2px; }
 .cctv__lost p { font: 400 clamp(1rem, 3.2cqi, 1.9rem) / 1.2 var(--screen); }
 .cctv__lost .plate { margin-top: 14px; }
 
-/* ---------- 4. D106, lights out ---------- */
+/* ---------- 4. second floor: green wallpaper, red carpet, and the elevator ---------- */
+.nights { color: var(--ink); --focus: var(--ink); }
+.nights::before {
+  background:
+    radial-gradient(40vw 560px at 12% 0, rgb(255 219 150 / 0.55), transparent 72%),
+    radial-gradient(40vw 560px at 88% 0, rgb(255 219 150 / 0.55), transparent 72%),
+    linear-gradient(rgb(176 186 156 / 0.5), rgb(120 134 110 / 0.55)),
+    var(--wallpaper-2) 50% 0 / 420px;
+}
+.nights__runner { position: absolute; z-index: 2; inset: 0 auto 0 50%; width: var(--runner); translate: -50% 0; background: var(--carpet-2) 50% 0 / var(--runner) auto; box-shadow: 0 0 0 5px #3a1216, 0 0 0 8px var(--brass-deep), 0 0 34px 10px rgb(16 10 4 / 0.45); }
+.nights__runner::before { content: ''; position: absolute; inset: 0 -8px auto; height: 9px; background: linear-gradient(#ffe1a1, var(--brass) 30%, var(--brass-deep)); }
+.nights .stretch__in { grid-template-columns: minmax(0, 1fr) clamp(280px, 27vw, 410px) minmax(0, 1fr); padding-block: clamp(96px, 10vw, 150px); }
+.nights__say p { margin-top: 1.1em; max-width: 27em; font-size: 1.25rem; }
+.lift { position: relative; aspect-ratio: 707 / 934; background: #0a0907 var(--lift) 50% / 100% 100%; box-shadow: 0 0 0 1px #000, 0 26px 50px rgb(20 14 4 / 0.6); }
+.lift__well { position: absolute; left: 10.53%; right: 10.53%; top: 9.05%; bottom: 0; overflow: hidden; background: #050403; }
+.lift__well img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.lift__well .is-on { visibility: visible; }
+.lift__well::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 26px 6px rgb(0 0 0 / 0.75); pointer-events: none; }
+.lift .lift__door { visibility: visible; width: 50.1%; right: auto; object-fit: fill; transition: translate 0.75s cubic-bezier(0.65, 0, 0.35, 1); }
+.lift .lift__door--b { left: auto; right: 0; inset-inline-start: auto; }
+.lift.is-open .lift__door--a { translate: -96% 0; }
+.lift.is-open .lift__door--b { translate: 96% 0; }
+.lift__led { position: absolute; left: 50%; top: 4.4%; translate: -50% -50%; font: 400 clamp(1.3rem, 2.1vw, 1.95rem) / 1 var(--screen); color: #ff4a1f; text-shadow: 0 0 12px rgb(255 74 31 / 0.7); }
+.nights__pick { display: flex; align-items: center; gap: clamp(18px, 2vw, 30px); }
+.panel { display: flex; flex-direction: column-reverse; gap: 14px; padding: 18px 14px; border-radius: 5px; background: linear-gradient(100deg, #c8c6c1, #a5a29c 45%, #bdbab4); box-shadow: inset 0 1px 0 #f0eee8, inset 0 -2px 0 #77736b, 0 10px 22px rgb(20 14 4 / 0.45); }
+.panel button { width: 54px; height: 54px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; font: 400 1.4rem/1 var(--display); color: var(--ink); background: #f3efe4; box-shadow: 0 0 0 3px #8d8980, 0 2px 4px 3px rgb(0 0 0 / 0.25); transition: background-color 0.2s, box-shadow 0.2s; }
+.panel button:hover { background: #fff; }
+.panel button[aria-pressed='true'] { background: var(--lamp); box-shadow: 0 0 0 3px var(--brass-deep), 0 0 18px 6px rgb(255 214 138 / 0.8); }
+.nights__card { max-width: 21em; opacity: 0; transition: opacity 0.35s; }
+.nights__card.is-open { opacity: 1; }
+.nights__card h3 { font: 400 clamp(1.6rem, 2.3vw, 2.1rem) / 1.15 var(--display); }
+.nights__card p { margin-top: 0.5em; font-size: 1.25rem; min-height: 4.65em; }
+
+/* ---------- 5. D106, lights out ---------- */
 .checkin { position: relative; isolation: isolate; background: #070504; --focus: var(--lamp); }
 .door { position: relative; height: min(86vh, 900px); min-height: 460px; overflow: hidden; --x: 62%; --y: 50%; }
 .door img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -217,10 +250,16 @@ a:hover { text-decoration-thickness: 2px; }
 .side ol { margin-top: 24px; counter-reset: s; display: grid; gap: 11px; max-width: 32em; }
 .side li { counter-increment: s; display: grid; grid-template-columns: 1.5em 1fr; }
 .side li::before { content: counter(s); font-weight: 700; color: var(--brass); }
+.controls { margin-bottom: 48px; padding-top: 34px; border-top: 1px solid #4a3622; }
+.controls h3 { font: 400 1.75rem/1.2 var(--display); margin-bottom: 18px; }
+.controls dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px clamp(30px, 5vw, 72px); }
+.controls dl div { display: flex; align-items: center; gap: 14px; }
+.controls dt { display: flex; gap: 4px; }
+kbd { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 9px; font: 700 1rem/1 var(--text); color: var(--lamp); background: #20150c; border-radius: 4px; box-shadow: inset 0 0 0 1px #6b4d2c, inset 0 -3px 0 #3a2716; }
 .checkin__note { max-width: 38em; color: #d8c7a4; }
 .checkin__note + .checkin__note { margin-top: 0.6em; }
 
-/* ---------- 5. morning ---------- */
+/* ---------- 6. morning ---------- */
 .morning { background: var(--dawn); color: #18222c; --focus: #18222c; }
 .morning__lobby { width: 100%; height: clamp(280px, 48vw, 660px); object-fit: cover; object-position: 50% 62%; }
 .morning__in { max-width: 1180px; margin: 0 auto; padding: clamp(48px, 6vw, 84px) var(--edge) clamp(44px, 5vw, 70px); display: grid; grid-template-columns: 5fr 7fr; gap: 28px clamp(30px, 6vw, 90px); }
@@ -268,6 +307,12 @@ a:hover { text-decoration-thickness: 2px; }
   .cctv { grid-template-columns: 1fr; padding: 9px; gap: 9px; margin-top: 34px; }
   .cctv__pick { grid-template-columns: 1fr 1fr; gap: 9px; }
   .cctv__pick button { aspect-ratio: 16 / 9; }
+  .nights__runner { left: 0; translate: none; background-size: 116px auto; box-shadow: 3px 0 0 #3a1216, 6px 0 0 var(--brass-deep), 10px 0 24px rgb(16 6 0 / 0.5); }
+  .nights__runner::before { inset: 0 -6px auto 0; }
+  .lift { width: min(100%, 340px); margin: 44px auto 34px; }
+  .nights__pick { align-items: flex-start; }
+  .panel { padding: 14px 11px; gap: 12px; }
+  .controls dl { grid-template-columns: 1fr 1fr; }
   .checkin__in { margin-top: -120px; }
   .checkin__sides { grid-template-columns: 1fr; gap: 52px; }
   .door { height: 72vh; }
@@ -276,6 +321,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 @media (max-width: 480px) {
   .board__rooms { grid-template-columns: 1fr; }
+  .controls dl { grid-template-columns: 1fr; }
   .plate { padding-inline: 1em; }
 }
 

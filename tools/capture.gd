@@ -2,6 +2,7 @@ extends Node
 ## Kumukuha ng litrato at trailer mula sa mismong laro para sa landing page.
 ##   godot --path . res://tools/capture.tscn -- stills /out/folder
 ##   godot --path . res://tools/capture.tscn -- feeds /out/folder
+##   godot --path . res://tools/capture.tscn -- lift /out/folder      (elevator at ang tanaw sa bawat gabi)
 ##   godot --path . --write-movie /out/trailer.avi --fixed-fps 24 res://tools/capture.tscn -- trailer
 
 var main: Node
@@ -43,6 +44,8 @@ func _ready() -> void:
 		"feeds": await feeds()
 		"wall": await wall()
 		"door": await door()
+		"lift": await lift()
+		"views": await views()
 		"trailer": await trailer()
 	get_tree().quit()
 
@@ -188,6 +191,47 @@ func wall() -> void:
 	cam.look_at_from_position(keep.origin + Vector3(1.2, 0.0, 0), keep.origin)
 	await snap("sconce", 24)
 
+## Ipinapakita ang mga lugar na pang-ikalawang gabi pataas.
+func later_nights() -> void:
+	for k in ["Pasko", "Floor2", "D205"]:
+		hotel.part(k).visible = true
+	hotel.lights("pasko", 1.0)
+	hotel.lights("f2", 1.0)
+	hotel.lights("f2pasko", 1.0)
+	hotel.lights("f2clock", 1.0)
+	for z in ["f2emer", "f2sira", "d205"]:
+		hotel.lights(z, 0.0)
+
+## Tuwid na kuha ng elevator, sakto sa gilid ng itim na marmol: 1.90 m ang lapad, 2.51 m ang taas.
+func lift() -> void:
+	hud.visible = false
+	hud.get_child(0).visible = false
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.keep_aspect = Camera3D.KEEP_HEIGHT
+	cam.size = 2.51
+	cam.look_at_from_position(Vector3(4.6, 1.255, 5.95), Vector3(6.0, 1.255, 5.95))
+	hotel.part("Elevator1").get_node("Numero").visible = false   # sa web isinusulat ang numero
+	var front := OmniLight3D.new()
+	hotel.add_child(front)
+	front.position = Vector3(3.6, 1.9, 5.5)
+	front.light_energy = 1.3
+	front.light_color = Color(1, 0.86, 0.68)
+	front.omni_range = 5.0
+	await snap("lift", 30)
+
+## Ang makikita kapag bumukas ang elevator, at ang lobby sa umaga.
+func views() -> void:
+	hud.visible = false
+	later_nights()
+	aim(Vector3(4.1, 1.45, -0.5), Vector3(4.1, 1.18, -14), 74)
+	await snap("night_1", 34)
+	aim(Vector3(65.2, 1.5, 5.95), Vector3(52, 1.12, 5.95), 74)
+	await snap("night_2", 34)
+	n.dark()
+	hotel.lights("pasko", 0.0)
+	aim(Vector3(4.1, 1.45, -9.5), Vector3(4.2, 1.2, -22), 66)
+	await snap("night_3", 34)
+
 func glide(from: Vector3, to: Vector3, look_a: Vector3, look_b: Vector3, secs: float, fov := 62.0) -> void:
 	var t := 0.0
 	while t < secs:
@@ -215,8 +259,26 @@ func trailer() -> void:
 	hud.pms_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	Sfx.play("phone_ring", -3.0)
 	await glide(Vector3(-0.7, 1.5, 0.75), Vector3(-1.05, 1.22, 1.3), Vector3(-1.5, 0.84, 2.1), Vector3(-1.38, 0.82, 2.05), 3.0, 50)
+	# Pasko sa lobby, tapos sakay ng elevator paakyat
+	later_nights()
+	await glide(Vector3(-1.2, 1.55, 3.6), Vector3(-0.5, 1.6, 4.3), Vector3(0.6, 2.1, 8.4), Vector3(1.1, 2.2, 8.6), 2.4, 60)
+	var up: Elevator = hotel.part("Elevator2")
+	hotel.lights("elev", 1.0)
+	aim(Vector3(67.1, 1.55, 5.95), Vector3(60, 1.3, 5.95), 62)
+	Sfx.play("elev_ding", -4.0)
+	await n.wait(0.5)
+	up.slide(true, 1.6)
+	await n.wait(1.0)
+	steps.call(4, 0.6, "carpet")
+	await glide(Vector3(67.1, 1.55, 5.95), Vector3(64.2, 1.55, 5.95), Vector3(60, 1.3, 5.95), Vector3(55, 1.3, 5.95), 2.6)
+	for f: LightFixture in hotel.fixtures("f2") + hotel.fixtures("f2pasko"):
+		f.level = 0.0
+	hotel.lights("f2clock", 0.6)
+	Sfx.play("power_down", -4.0)
+	await n.wait(0.8)
 	# D106
 	Sfx.stop_loop("amb_rain", 0.3)
+	n.normal_lights()
 	n.tv(true)
 	hotel.door("D106").swing(true, 2.6)
 	Sfx.at(hotel.part("TVScreen"), "tv_static", -8.0)

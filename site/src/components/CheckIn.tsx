@@ -59,6 +59,17 @@ export function CheckIn({ t, release }: { t: Content; release: Release }) {
             </div>
           ))}
         </div>
+        <div className="controls">
+          <h3>{c.controls.title}</h3>
+          <dl>
+            {c.controls.keys.map(([key, does]) => (
+              <div key={key}>
+                <dt>{key.split(' ').map((k) => <kbd key={k}>{k}</kbd>)}</dt>
+                <dd>{does}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
         <p className="checkin__note">{c.why}</p>
         <p className="checkin__note">
           {c.early.before}

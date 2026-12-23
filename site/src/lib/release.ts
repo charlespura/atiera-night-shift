@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const REPO = 'charlespura/atiera-night-shift'
-const TAG = 'v0.1.0'
+const TAG = 'v1.0.0'
 
 export interface Build {
   url: string
@@ -16,8 +16,8 @@ export interface Release {
 }
 
 const FILES = {
-  windows: { name: 'ATIERA_Night_Shift_Setup.exe', size: '75 MB' },
-  mac: { name: 'ATIERA_Night_Shift_Mac.zip', size: '106 MB' },
+  windows: { name: 'ATIERA_Night_Shift_Setup.exe', size: '90 MB' },
+  mac: { name: 'ATIERA_Night_Shift_Mac.zip', size: '122 MB' },
 } as const
 
 const build = (key: keyof typeof FILES, ready: boolean, size?: string): Build => ({
