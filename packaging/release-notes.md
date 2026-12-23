@@ -1,4 +1,4 @@
-You are the night auditor at the ATIÉRA Hotel, and room D106 keeps calling. Finish a night to open the next one; the game remembers how far you got.
+You are the night auditor at the ATIÉRA Hotel, and room D106 keeps calling. This is the complete game: three nights and two endings. Finish a night to open the next one; the game remembers how far you got.
 
 **Download**
 
@@ -16,4 +16,4 @@ The game isn't signed with a paid developer certificate, so your computer will a
 
 - Plays in English or Filipino.
 - If it runs slowly, set Graphics to Low in Settings. If it's too dark, raise Brightness.
-- This is an early version. An automated test plays every night in both languages, but it hasn't been tried on many real computers yet. If something breaks, please open an issue.
+- An automated test plays every night in both languages, but the game hasn't been tried on many real computers yet. If something breaks, please open an issue.
