@@ -18,6 +18,10 @@ func _ready() -> void:
 	env.environment = env.environment.duplicate()
 	Settings.apply_environment(env.environment)
 	Settings.changed.connect(func() -> void: Settings.apply_environment(env.environment))
+	hud.world_env = env
+	if hud.touch:
+		player.touch = hud.touch
+		hud.touch.player = player
 	bantay.dress()
 	bantay.cctv_only(true)
 	for m: MeshInstance3D in bantay.find_children("*", "MeshInstance3D", true, false):

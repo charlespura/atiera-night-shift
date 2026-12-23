@@ -2,6 +2,9 @@ shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
 // Mababaw na baha: madilim na tubig na sumasalamin sa nakikita sa screen, may mahinang alon.
 uniform float level : hint_range(0.0, 1.0) = 1.0;
+uniform int steps = 30;          // mas kaunti sa telepono
+uniform float first = 0.12;
+uniform float grow = 1.13;
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform sampler2D depth_map : hint_depth_texture, repeat_disable, filter_nearest;
 varying vec3 world;
@@ -31,10 +34,10 @@ void fragment() {
 	vec3 pos = VERTEX;
 	vec3 hit = vec3(0.0);
 	float found = 0.0;
-	float stp = 0.12;
-	for (int i = 0; i < 30; i++) {
+	float stp = first;
+	for (int i = 0; i < steps; i++) {
 		pos += dir * stp;
-		stp *= 1.13;
+		stp *= grow;
 		vec4 c = PROJECTION_MATRIX * vec4(pos, 1.0);
 		vec2 uv = c.xy / c.w * 0.5 + 0.5;
 		if (c.w <= 0.0 || uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {

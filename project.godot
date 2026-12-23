@@ -11,6 +11,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/show_image=false
 config/icon="res://assets/brand/atiera-icon.png"
+config/quit_on_go_back=false
 
 [autoload]
 
@@ -23,6 +24,7 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [internationalization]
 
@@ -33,6 +35,7 @@ locale/fallback="fil"
 
 3d_render/layer_1="mundo"
 3d_render/layer_11="cctv_lang"
+3d_render/layer_12="screen_sa_telepono"
 3d_physics/layer_1="mundo"
 3d_physics/layer_2="player"
 3d_physics/layer_3="interactable"

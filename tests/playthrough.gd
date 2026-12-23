@@ -15,6 +15,12 @@ var only: PackedStringArray = []
 var seen_text := {}
 var night_no := 1
 var ending := 2
+## Sa telepono, ang pangalan ng button na katapat ng pinipindot sa PC.
+const PHONE_BUTTONS := {
+	Vector2(640, 584): "Clock in", Vector2(740, 576): "CardD106", Vector2(1088, 603): "Check out",
+	Vector2(416, 703): "Clock out", Vector2(414, 203): "Floor 2", Vector2(420, 556): "Isumite ang audit",
+	Vector2(420, 498): "Isumite ang audit", Vector2(450, 482): "Tanggalin sa system",
+}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -118,7 +124,96 @@ func shot(name_: String, frames := 11) -> void:
 	get_tree().paused = false
 	print("   litrato: ", name_)
 
+# ---------------------------------------------------------------- mga daliri (telepono)
+func finger(i: int, at: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.position = get_viewport().get_screen_transform() * at
+	e.pressed = down
+	Input.parse_input_event(e)
+
+func slide(i: int, from: Vector2, to: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = i
+	e.position = get_viewport().get_screen_transform() * to
+	e.relative = get_viewport().get_screen_transform().basis_xform(to - from)
+	Input.parse_input_event(e)
+
+func tap(at: Vector2) -> void:
+	finger(0, at, true)
+	await wait(0.06)
+	finger(0, at, false)
+	await wait(0.06)
+
+## Pindutin ang button na may ganitong nakasulat (Filipino) o pangalan.
+func press(b: Button) -> void:
+	if b == null or not b.is_visible_in_tree():
+		fail("walang mapindot na button")
+		return
+	await tap(b.get_global_transform_with_canvas() * (b.size * 0.5))
+
+func button(where: Node, what: String) -> Button:
+	for b: Button in where.find_children("*", "Button", true, false):
+		if (b.text == what or b.name == what) and b.is_visible_in_tree():
+			return b
+	fail("walang button na '%s'" % what)
+	return null
+
+func thumb(id: String, down: bool) -> void:
+	finger(3, hud.touch.buttons[id][1], down)
+
+## Subok sa mismong kontrol: tingin, dalawang daliri, pause, at mga setting.
+func check_touch() -> void:
+	var tc := hud.touch
+	if not tc.visible:
+		fail("hindi lumabas ang kontrol sa telepono")
+	var yaw := p._yaw
+	var mid := Vector2(tc.size.x * 0.62, tc.size.y * 0.4)
+	finger(1, mid, true)
+	await wait(0.05)
+	for i in 10:
+		slide(1, mid + Vector2(i * 20, 0), mid + Vector2(i * 20 + 20, 0))
+		await wait(0.03)
+	if absf(p._yaw - yaw) < 0.2:
+		fail("hindi lumingon sa hila ng daliri")
+	# naglalakad ang kaliwa habang nakapindot pa ang kanan
+	var from := p.global_position
+	finger(0, Vector2(200, tc.size.y - 200), true)
+	await wait(0.05)
+	slide(0, Vector2(200, tc.size.y - 200), Vector2(200, tc.size.y - 290))
+	await wait(0.5)
+	if p.global_position.distance_to(from) < 0.5 or p.noise != 0.6:
+		fail("hindi naglakad ang joystick (%.2f m, ingay %.1f)" % [p.global_position.distance_to(from), p.noise])
+	slide(0, Vector2(200, tc.size.y - 290), Vector2(200, tc.size.y - 235))
+	await wait(0.4)
+	if p.noise != 0.2:
+		fail("dapat tahimik ang mahinang tulak, ingay %.1f" % p.noise)
+	finger(0, Vector2.ZERO, false)
+	finger(1, Vector2.ZERO, false)
+	await wait(0.4)
+	if p.noise != 0.0 or tc.stick != Vector2.ZERO:
+		fail("gumagalaw pa rin kahit bumitaw na")
+	await tap(tc.buttons["pause"][1])
+	if not get_tree().paused:
+		fail("hindi nag-pause")
+	await press(button(hud._pause, "Settings"))
+	var q := Settings.quality
+	await press(button(hud._settings_box, ["Mababa (mabilis)", "Katamtaman", "Mataas (maganda)"][q]))
+	if Settings.quality == q:
+		fail("hindi nagpalit ang graphics")
+	Settings.quality = q
+	Settings.apply()
+	await press(button(hud._settings_box, "Isara"))
+	await press(button(hud._pause, "Ituloy"))
+	if get_tree().paused:
+		fail("naka-pause pa rin")
+	p.global_position = from
+	log_("gumagana ang kontrol sa telepono")
+
 func walk(pts: Array, run := false) -> void:
+	if hud.touch and not run and hud.touch.can_walk():
+		await _walk_touch(pts)
+		return
 	for q: Vector2 in pts:
 		var goal := Vector3(q.x, 0, q.y)
 		var t0 := t
@@ -140,6 +235,31 @@ func walk(pts: Array, run := false) -> void:
 	p.auto_dir = Vector3.ZERO
 	await wait(0.3)
 
+## Lakad gamit ang joystick: nakaharap sa pupuntahan, itinutulak pataas ang hinlalaki.
+func _walk_touch(pts: Array) -> void:
+	var base := Vector2(200, hud.touch.size.y - 200)
+	finger(2, base, true)
+	await get_tree().process_frame
+	slide(2, base, base + Vector2(0, -92))
+	for q: Vector2 in pts:
+		var goal := Vector3(q.x, 0, q.y)
+		var t0 := t
+		while true:
+			var d := goal - p.global_position
+			d.y = 0
+			if d.length() < 0.16:
+				break
+			if t - t0 > 25.0:
+				fail("naipit papunta sa %s" % q)
+				break
+			p.face(p.global_position + d.normalized() * 3.0 + Vector3.UP * 1.5)
+			await get_tree().physics_frame
+			if n.flags.has("caught"):
+				finger(2, base, false)
+				return
+	finger(2, base, false)
+	await wait(0.3)
+
 func use(id: String) -> void:
 	var it: Interactable = n.hotel.item(id)
 	p.face(it.global_position)
@@ -147,13 +267,26 @@ func use(id: String) -> void:
 	if p.target != it:
 		fail("hindi maabot ang '%s' (tinatamaan: %s, enabled %s)" % [id, p.target.id if p.target else "wala", it.enabled])
 		return
-	p.auto_use = true
-	await wait(it.hold_time + 0.15)
-	p.auto_use = false
+	if hud.touch:
+		thumb("use", true)
+		await wait(it.hold_time + 0.15)
+		thumb("use", false)
+	else:
+		p.auto_use = true
+		await wait(it.hold_time + 0.15)
+		p.auto_use = false
 	await wait(0.1)
 
 func click(pos_in_pms: Vector2) -> void:
 	var c: SubViewportContainer = hud.pms_view.get_parent()
+	if hud.touch:
+		# iba ang ayos ng system sa telepono: hanapin ang button na katapat ng posisyon sa PC
+		var want: String = PHONE_BUTTONS[pos_in_pms]
+		var b := button(hud.pms, want)
+		if b:
+			var k := Vector2(hud.pms_view.size) / hud.pms_view.get_visible_rect().size
+			await tap(c.get_global_transform_with_canvas() * (b.get_global_rect().get_center() * k))
+		return
 	var at := c.get_global_transform_with_canvas() * pos_in_pms
 	at = get_viewport().get_screen_transform() * at
 	for down in [true, false]:
@@ -170,6 +303,16 @@ func click(pos_in_pms: Vector2) -> void:
 		await wait(0.06)
 
 func key(k: Key) -> void:
+	if hud.touch:
+		if k >= KEY_1 and k <= KEY_9 and hud.overlay == "cctv":
+			await press(button(hud._cams, "Cam%d" % (k - KEY_1 + 1)))
+			return
+		if k == KEY_ESCAPE and hud.overlay != "":
+			await press(hud._close)
+			return
+		if k == KEY_E and hud._note.visible:
+			await press(button(hud._note, "Ibaba"))
+			return
 	for down in [true, false]:
 		var e := InputEventKey.new()
 		e.physical_keycode = k
@@ -187,6 +330,8 @@ func play() -> void:
 	await wait(3.6)
 	log_("nagsimula ang shift")
 	await shot("01_lobby")
+	if hud.touch:
+		await check_touch()
 	# pinto ng D106 nang walang card, at isang naka-lock
 	await walk([Vector2(1.9, 5.0), Vector2(1.9, 1.0), Vector2(-2.2, 1.05)])
 	await use("terminal")

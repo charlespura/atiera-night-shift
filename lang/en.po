@@ -15,6 +15,58 @@ msgstr "Start your shift"
 msgid "Lumabas"
 msgstr "Quit"
 
+# Phone version only
+msgid "Ilaw"
+msgstr "Light"
+
+msgid "Takbo"
+msgstr "Run"
+
+msgid "Tahimik"
+msgstr "Quiet"
+
+msgid "Pindutin nang matagal para i-on"
+msgstr "Hold to switch on"
+
+msgid "Pindutin nang matagal para ikutin ang orasan"
+msgstr "Hold to wind the clock"
+
+msgid "Pindutin nang matagal para patayin ang kuryente"
+msgstr "Hold to switch off the power"
+
+msgid "Buksan ang flashlight. I-on ang main breaker sa dulo ng hallway."
+msgstr "Turn on your flashlight. Switch on the main breaker at the end of the hallway."
+
+msgid "Puntahan siya sa D106. Buksan ang flashlight."
+msgstr "Go to her in D106. Turn on your flashlight."
+
+msgid "Ikutin ang punch clock hanggang 6:00. Maglakad nang tahimik. Tumayo lang kapag malapit siya."
+msgstr "Wind the punch clock to 6:00. Walk quietly. Stand still when he is near."
+
+msgid "Bilis ng larawan"
+msgstr "Frame rate"
+
+msgid "Ipakita ang fps"
+msgstr "Show fps"
+
+msgid "Hindi"
+msgstr "No"
+
+msgid "Oo"
+msgstr "Yes"
+
+msgid "Bilis ng paglingon"
+msgstr "Look speed"
+
+msgid "Mga lisensya"
+msgstr "Licenses"
+
+msgid "Hilahin para lumingon"
+msgstr "Swipe to look around"
+
+msgid "Lakad"
+msgstr "Walk"
+
 msgid "Mas maganda kung naka-headphones at patay ang ilaw."
 msgstr "Best with headphones on and the lights off."
 

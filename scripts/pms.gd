@@ -29,6 +29,9 @@ var opened := ""
 var clock_out := false
 var can_check_out := false
 var message := ""
+## Ayos para sa telepono: walang menu sa gilid, mas malaki ang lahat. Itinatakda ito ng hud.gd.
+var phone := false
+var pad := Vector2.ZERO   # iniiwasan sa kaliwa at kanan (butas ng camera)
 
 var _regular: Font = preload("res://assets/fonts/inter.woff2")
 var _bold: Font = preload("res://assets/fonts/inter-semibold.woff2")
@@ -55,7 +58,9 @@ func refresh() -> void:
 	bg.color = BG
 	bg.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(bg)
-	if page == "clock":
+	if phone:
+		_phone_page()
+	elif page == "clock":
 		_clock_page()
 	elif page == "excess":
 		_excess_page()
@@ -219,10 +224,7 @@ func _excess_page() -> void:
 		_panel(Rect2(262, 452, 760, 60), Color("#e9f5ec"), Color.TRANSPARENT, 8)
 		_text(Vector2(284, 470), message, 19, Color("#1f6b38"), _bold)
 
-func _audit_page() -> void:
-	_frame("", "Night audit")
-	_text(Vector2(262, 92), "Isara ang araw", 28, INK, _title)
-	_text(Vector2(262, 134), "Dapat magkapareho ang listahan at ang bilang bago isara ang araw.", 16, MUTED)
+func _audit_rows() -> Array:
 	var rows := [["", "Listahan", "Bilang"]]
 	var listed := 0
 	var counted := 0
@@ -232,6 +234,13 @@ func _audit_page() -> void:
 		counted += sensor.get(f, 0)
 	rows.append(["Kabuuang guest", str(listed), str(counted)])
 	rows.append(["Staff na naka-duty", str(on_duty), str(on_duty)])
+	return rows
+
+func _audit_page() -> void:
+	_frame("", "Night audit")
+	_text(Vector2(262, 92), "Isara ang araw", 28, INK, _title)
+	_text(Vector2(262, 134), "Dapat magkapareho ang listahan at ang bilang bago isara ang araw.", 16, MUTED)
+	var rows := _audit_rows()
 	var y := 180.0
 	for i in rows.size():
 		var last := i == rows.size() - 1
@@ -246,13 +255,13 @@ func _audit_page() -> void:
 		_panel(Rect2(262, y + 30, 760, 56), Color("#e9f5ec") if on_duty else Color("#fdecec"), Color.TRANSPARENT, 8)
 		_text(Vector2(284, y + 46), message, 19, Color("#1f6b38") if on_duty else Color("#9c2020"), _bold)
 
-func _badge(pos: Vector2, s: String) -> void:
+func _badge(pos: Vector2, s: String, fs := 13) -> void:
 	var c: Array = {"Occupied": ["#e3ecfb", "#244b85"], "Vacant ready": ["#eceff4", "#4d586e"], "Out of order": ["#fdE9e9", "#a32626"]}.get(s, ["#eceff4", "#4d586e"])
-	var w := _bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 20
-	_panel(Rect2(pos.x - w, pos.y, w, 24), Color(c[0]), Color.TRANSPARENT, 12)
-	_text(Vector2(pos.x - w + 10, pos.y + 3), s, 13, Color(c[1]), _bold)
+	var w := _bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 20
+	_panel(Rect2(pos.x - w, pos.y, w, fs + 11), Color(c[0]), Color.TRANSPARENT, 12)
+	_text(Vector2(pos.x - w + 10, pos.y + 3), s, fs, Color(c[1]), _bold)
 
-func _room_card(r: Dictionary, rect: Rect2) -> void:
+func _card_button(r: Dictionary, rect: Rect2) -> void:
 	var b := Button.new()
 	b.position = rect.position
 	b.size = rect.size
@@ -263,6 +272,9 @@ func _room_card(r: Dictionary, rect: Rect2) -> void:
 	b.add_theme_stylebox_override("pressed", _style(BG, 10, BLUE))
 	b.pressed.connect(open_room.bind(r.no))
 	add_child(b)
+
+func _room_card(r: Dictionary, rect: Rect2) -> void:
+	_card_button(r, rect)
 	_text(rect.position + Vector2(16, 12), r.no + "  /  STD", 18, INK, _bold)
 	_badge(rect.position + Vector2(rect.size.x - 14, 14), r.status)
 	_text(rect.position + Vector2(16, 48), r.guest if r.guest != "" else "Standard Room", 17)
@@ -274,6 +286,16 @@ func open_room(no: String) -> void:
 	refresh()
 	room_opened.emit(no)
 
+func _detail_rows(r: Dictionary) -> Array:
+	var rows := [["Room type", "Standard Room"], ["Guest", r.guest if r.guest != "" else "—"], ["Note", r.note]]
+	if r.has("checked_in"):
+		rows.append(["Check-in", r.checked_in])
+	if r.has("by"):
+		rows.append(["Checked in by", r.by])
+	if r.has("nights"):
+		rows.append(["Nights", r.nights])
+	return rows
+
 func _detail() -> void:
 	_panel(Rect2(920, 90, 336, 564))
 	if opened == "":
@@ -282,17 +304,141 @@ func _detail() -> void:
 	var r := room(opened)
 	_text(Vector2(944, 108), opened, 34, INK, _title)
 	_badge(Vector2(1234, 118), r.status)
-	var rows := [["Room type", "Standard Room"], ["Guest", r.guest if r.guest != "" else "—"], ["Note", r.note]]
-	if r.has("checked_in"):
-		rows.append(["Check-in", r.checked_in])
-	if r.has("by"):
-		rows.append(["Checked in by", r.by])
-	if r.has("nights"):
-		rows.append(["Nights", r.nights])
 	var y := 170.0
-	for row in rows:
+	for row in _detail_rows(r):
 		_text(Vector2(944, y), row[0], 14, MUTED)
 		_text(Vector2(944, y + 19), row[1], 18, INK, _bold, 288)
 		y += 66
 	if opened == "D106" and can_check_out:
 		_button(Rect2(944, 576, 288, 54), "Check out", func() -> void: check_out_pressed.emit())
+
+# ---------------------------------------------------------------- telepono
+func _phone_page() -> void:
+	var a := Vector2(get_viewport().get_visible_rect().size)
+	if page == "clock":
+		var x := a.x * 0.5 - 250
+		_panel(Rect2(x, 24, 500, a.y - 48))
+		_logo(Vector2(x + 36, 46), 74)
+		_text(Vector2(x + 122, 54), "ATIÉRA", 42, INK, _title)
+		_text(Vector2(x + 40, 134), "Staff clock-in", 17, MUTED)
+		_text(Vector2(x + 40, 158), Kuwento.PLAYER_NAME, 30, INK, _bold)
+		_text(Vector2(x + 40, 200), Kuwento.PLAYER_ROLE + "  ·  12:00 AM – 6:00 AM", 18, MUTED)
+		_panel(Rect2(x + 40, 246, 420, 88), BG)
+		_text(Vector2(x + 60, 256), "Oras ngayon", 16, MUTED)
+		_time_label = _text(Vector2(x + 60, 278), time_text, 36, NAVY, _bold)
+		_big(Rect2(x + 40, 366, 420, 76), "Clock in", func() -> void: clock_in_pressed.emit())
+		return
+	# header
+	_panel(Rect2(0, 0, a.x, 64), Color.WHITE, LINE, 0)
+	_logo(Vector2(pad.x + 14, 12), 40)
+	_text(Vector2(pad.x + 62, 17), "Room status" if page == "rooms" else "Night audit", 24, INK, _bold)
+	_time_label = _text(Vector2(a.x - pad.y - 186, 20), time_text, 21, NAVY, _bold)
+	var box := Rect2(pad.x + 14, 76, a.x - pad.x - pad.y - 28, a.y - 88)
+	match page:
+		"rooms": _phone_rooms(box)
+		"excess": _phone_excess(box)
+		"audit": _phone_audit(box)
+
+func _big(r: Rect2, s: String, cb: Callable, main := true) -> Button:
+	var b := _button(r, s, cb, main)
+	b.add_theme_font_size_override("font_size", 22)
+	return b
+
+func _phone_rooms(box: Rect2) -> void:
+	if floors.size() > 1:
+		for i in floors.size():
+			_big(Rect2(pad.x + 232 + i * 128, 8, 118, 48), "Floor %d" % floors[i], open_floor.bind(floors[i]), floors[i] == floor_no)
+	var side := 316.0
+	var left := Rect2(box.position, Vector2(box.size.x - side - 12, box.size.y))
+	if sensor.has(floor_no):
+		var bad: bool = sensor[floor_no] != guests(floor_no)
+		_panel(Rect2(left.position, Vector2(left.size.x, 38)), Color("#fdecec") if bad else Color("#e9f5ec"), Color.TRANSPARENT, 8)
+		_text(left.position + Vector2(14, 8), tr("Guest sa listahan: %d     Bilang ng sensor: %d") % [guests(floor_no), sensor[floor_no]], 18, Color("#9c2020") if bad else Color("#1f6b38"), _bold)
+		left = left.grow_individual(0, -46, 0, 0)
+	if clock_out or message != "":
+		var y := left.end.y - 62
+		var x := left.position.x
+		if clock_out:
+			_big(Rect2(x, y, 200, 62), "Clock out", func() -> void: clock_out_pressed.emit())
+			x += 210
+		if message != "":
+			_panel(Rect2(x, y, left.end.x - x, 62), Color("#fdecec"), Color("#e9b4b4"), 8)
+			var l := _text(Vector2(x + 14, y), message, 17, Color("#9c2020"), _bold, left.end.x - x - 28)
+			l.size.y = 62
+			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		left.size.y -= 70
+	var shown := on_floor(floor_no)
+	var tall := (left.size.y + 8) / ceilf(shown.size() / 2.0) - 8
+	var wide := (left.size.x - 10) * 0.5
+	for i in shown.size():
+		var r: Dictionary = shown[i]
+		var at := left.position + Vector2((i % 2) * (wide + 10), (i / 2) * (tall + 8))
+		_card_button(r, Rect2(at, Vector2(wide, tall)))
+		_text(at + Vector2(14, 9), r.no, 22, INK, _bold)
+		_badge(at + Vector2(wide - 12, 12), r.status, 15)
+		_text(at + Vector2(14, 39), r.guest if r.guest != "" else "Standard Room", 19)
+		if tall > 88:
+			_text(at + Vector2(14, 65), r.note, 16, MUTED)
+	_phone_detail(Rect2(box.end.x - side, box.position.y, side, box.size.y))
+
+func _phone_detail(d: Rect2) -> void:
+	_panel(d)
+	var at := d.position + Vector2(20, 12)
+	if opened == "":
+		_text(at + Vector2(0, 8), "Pumili ng kuwarto para makita ang detalye.", 20, MUTED, null, d.size.x - 40)
+		return
+	var r := room(opened)
+	_text(at, opened, 32, INK, _title)
+	_badge(Vector2(d.end.x - 16, at.y + 8), r.status, 15)
+	var rows := _detail_rows(r)
+	rows.remove_at(0)   # pare-pareho ang uri ng kuwarto
+	var button := opened == "D106" and can_check_out
+	var step := minf(60.0, (d.size.y - 60 - (76 if button else 8)) / rows.size())
+	var y := at.y + 48
+	for row in rows:
+		_text(Vector2(at.x, y), row[0], 15, MUTED)
+		_text(Vector2(at.x, y + 17), row[1], 20, INK, _bold, d.size.x - 36)
+		y += step
+	if button:
+		_big(Rect2(d.position.x + 14, d.end.y - 76, d.size.x - 28, 64), "Check out", func() -> void: check_out_pressed.emit())
+
+func _phone_excess(box: Rect2) -> void:
+	var at := box.position
+	_text(at, "Hindi tugma ang audit", 28, INK, _title)
+	_text(at + Vector2(0, 38), "May 1 guest na wala sa listahan. Hindi maisasara ang araw.", 19, MUTED)
+	var w := minf(box.size.x, 900.0)
+	_panel(Rect2(at.x, at.y + 76, w, 216))
+	_text(at + Vector2(24, 86), "D106", 36, INK, _title)
+	_badge(Vector2(at.x + w - 20, at.y + 98), "Out of order" if audit_done else "Occupied", 16)
+	var y := at.y + 142
+	for row in [["Guest", "Elena R."], ["Check-in", "Disyembre 23, 2001"], ["Nights", "9,133"]]:
+		_text(Vector2(at.x + 24, y + 2), row[0], 19, MUTED)
+		_text(Vector2(at.x + 210, y), row[1], 23, INK, _bold)
+		y += 46
+	if not audit_done:
+		_big(Rect2(at.x, at.y + 306, 430, 76), "Tanggalin sa system", func() -> void: remove_pressed.emit())
+		_text(at + Vector2(452, 330), "Hindi na ito mababawi.", 19, MUTED)
+	else:
+		_panel(Rect2(at.x, at.y + 306, w, 76), Color("#e9f5ec"), Color.TRANSPARENT, 8)
+		_text(at + Vector2(22, 330), message, 22, Color("#1f6b38"), _bold)
+
+func _phone_audit(box: Rect2) -> void:
+	var at := box.position
+	_text(at, "Isara ang araw", 28, INK, _title)
+	_text(at + Vector2(0, 38), "Dapat magkapareho ang listahan at ang bilang bago isara ang araw.", 18, MUTED)
+	var w := minf(box.size.x, 900.0)
+	var rows := _audit_rows()
+	var step := minf(54.0, (box.size.y - 76 - 90) / rows.size())
+	var y := at.y + 74
+	for i in rows.size():
+		var red: bool = i == rows.size() - 1 and on_duty == 0
+		_panel(Rect2(at.x, y, w, step), Color("#fdecec") if red else (BG if i == 0 else Color.WHITE), LINE, 0)
+		for c in 3:
+			var strong: bool = i > 0 and (c > 0 or i >= rows.size() - 2)
+			_text(Vector2(at.x + 20 + [0.0, 0.55, 0.78][c] * w, y + step * 0.5 - 14), rows[i][c], 21 if i else 17, MUTED if i == 0 else (Color("#9c2020") if red else INK), _bold if strong else _regular)
+		y += step
+	if not audit_done:
+		_big(Rect2(at.x, y + 12, 380, 72), "Isumite ang audit", func() -> void: audit_pressed.emit())
+	if message != "":
+		_panel(Rect2(at.x, y + 12, w, 72), Color("#e9f5ec") if on_duty else Color("#fdecec"), Color.TRANSPARENT, 8)
+		_text(Vector2(at.x + 20, y + 34), message, 21, Color("#1f6b38") if on_duty else Color("#9c2020"), _bold)

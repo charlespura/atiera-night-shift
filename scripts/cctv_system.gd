@@ -32,6 +32,9 @@ func setup(hotel: Hotel, count := 4) -> void:
 		vp.add_child(cam)
 		cam.global_transform = m.global_transform
 		cam.make_current()
+		# sa telepono, bawal makita ng camera ang sarili niyang monitor
+		if Settings.mobile:
+			cam.cull_mask &= ~(1 << 11)
 		var layer := CanvasLayer.new()
 		vp.add_child(layer)
 		var fx := ColorRect.new()
@@ -55,6 +58,8 @@ func setup(hotel: Hotel, count := 4) -> void:
 		mat.albedo_texture = vp.get_texture()
 		mat.albedo_color = Color(0.8, 0.8, 0.8)
 		screen.material_override = mat
+		if Settings.mobile:
+			screen.layers = 1 << 11
 	loss(-1, 0.0)
 
 func loss(i: int, amount: float, time := 0.0) -> void:

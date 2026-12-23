@@ -3,3 +3,5 @@
 *.translation
 .DS_Store
 __pycache__/
+/android/
+/tests/tmp/

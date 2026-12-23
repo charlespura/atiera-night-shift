@@ -62,7 +62,38 @@ func _uv(axis: int, p: Vector3) -> Vector2:
 func _rebuild() -> void:
 	if not is_inside_tree():
 		return
-	var h := size * 0.5
+	if not Engine.is_editor_hint() and Settings.mobile and _split():
+		return
+	mesh = _build(size, Vector3.ZERO)
+
+## Sa telepono, 8 ilaw lang kada mesh ang iginuguhit. Kaya ang mahahabang pader at sahig ay hinahati,
+## para bawat piraso ay may sariling listahan ng malalapit na ilaw.
+func _split() -> bool:
+	var a := size.max_axis_index()
+	var pieces := ceili(size[a] / 3.4)
+	if bevel > 0.0 or pieces < 2:
+		return false
+	var rows := 1
+	var a2 := (a + 1) % 3 if size[(a + 1) % 3] > size[(a + 2) % 3] else (a + 2) % 3
+	rows = ceili(size[a2] / 3.8)
+	var one := size
+	one[a] /= pieces
+	one[a2] /= rows
+	for i in pieces:
+		for k in rows:
+			var at := Vector3.ZERO
+			at[a] = (i + 0.5) * one[a] - size[a] * 0.5
+			at[a2] = (k + 0.5) * one[a2] - size[a2] * 0.5
+			var m := MeshInstance3D.new()
+			m.mesh = _build(one, at)
+			m.material_override = material_override
+			m.cast_shadow = cast_shadow
+			m.layers = layers
+			add_child(m)
+	return true
+
+func _build(box: Vector3, at: Vector3) -> ArrayMesh:
+	var h := box * 0.5
 	var b := minf(bevel, minf(h.x, minf(h.y, h.z)) * 0.98)
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -73,6 +104,7 @@ func _rebuild() -> void:
 			var s := Vector3(1 if c & 1 else -1, 1 if c & 2 else -1, 1 if c & 4 else -1)
 			var p := s * (h - Vector3.ONE * b)
 			p[a] = s[a] * h[a]
+			p += at
 			var n := Vector3.ZERO
 			n[a] = s[a]
 			verts.append(p)
@@ -124,4 +156,4 @@ func _rebuild() -> void:
 	arr[Mesh.ARRAY_INDEX] = idx
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	mesh = m
+	return m

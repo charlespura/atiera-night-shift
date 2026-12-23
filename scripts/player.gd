@@ -25,6 +25,8 @@ var auto_dir := Vector3.ZERO
 var auto_run := false
 var auto_quiet := false
 var auto_use := false
+## Mga kontrol sa telepono; wala ito sa PC.
+var touch: TouchControls
 ## Kapag may laman, dito nakatutok ang flashlight (gamit sa jumpscare).
 var torch_aim := Vector3.ZERO
 
@@ -62,13 +64,19 @@ func face_smooth(point: Vector3, time: float) -> void:
 
 func shake(amount: float) -> void:
 	_shake = maxf(_shake, amount)
+	if Settings.mobile and amount >= 0.015:
+		Input.vibrate_handheld(int(amount * 6000.0))
+
+## Lumingon nang ganito karami (sukat ng galaw ng mouse o daliri).
+func look(d: Vector2) -> void:
+	_yaw -= d.x * 0.0021 * Settings.sensitivity
+	_pitch = clampf(_pitch - d.y * 0.0021 * Settings.sensitivity, -1.45, 1.45)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not can_move:
 		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_yaw -= e.relative.x * 0.0021 * Settings.sensitivity
-		_pitch = clampf(_pitch - e.relative.y * 0.0021 * Settings.sensitivity, -1.45, 1.45)
+		look(e.relative)
 	elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F:
 		toggle_torch()
 
@@ -85,9 +93,15 @@ func _physics_process(dt: float) -> void:
 		var v := Vector2(
 			float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 			float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+		if touch:
+			v += touch.stick.normalized()
 		dir = (Basis(Vector3.UP, _yaw) * Vector3(v.x, 0, v.y)).limit_length(1.0)
 		quiet = Input.is_physical_key_pressed(KEY_C) or Input.is_physical_key_pressed(KEY_CTRL)
-		run = Input.is_physical_key_pressed(KEY_SHIFT) and not quiet
+		run = Input.is_physical_key_pressed(KEY_SHIFT)
+		if touch:
+			run = run or touch.run
+			quiet = quiet or touch.quiet or (not run and touch.stick != Vector2.ZERO and touch.stick.length() < TouchControls.SOFT)
+		run = run and not quiet
 		if auto_dir != Vector3.ZERO:
 			dir = auto_dir
 			run = auto_run
@@ -135,7 +149,9 @@ func _aim(dt: float) -> void:
 		t = ray.get_collider() as Interactable
 		if t and not t.enabled:
 			t = null
-	var pressed := Input.is_physical_key_pressed(KEY_E) or auto_use
+	if touch and can_move and t == null:
+		t = _near_aim()
+	var pressed := using()
 	if t != target:
 		target = t
 		# kung nakapindot na ang E (hal. pangsara ng papel), hintayin munang bitawan
@@ -164,4 +180,27 @@ func _aim(dt: float) -> void:
 
 ## Hinahawakan ba ngayon ang E sa bagay na may ganitong id?
 func holding(id: String) -> bool:
-	return target != null and target.id == id and hold > 0.0 and (Input.is_physical_key_pressed(KEY_E) or auto_use)
+	return target != null and target.id == id and hold > 0.0 and using()
+
+func using() -> bool:
+	return Input.is_physical_key_pressed(KEY_E) or auto_use or (touch != null and touch.using)
+
+## Tulong sa pagtutok sa telepono: ang pinakamalapit na magagamit sa gitna ng screen, basta walang nakaharang.
+func _near_aim() -> Interactable:
+	var from := cam.global_position
+	var front := -cam.global_basis.z
+	var best: Interactable = null
+	var least := 0.16
+	for i: Interactable in get_tree().get_nodes_in_group("interactable"):
+		if not i.enabled or not i.is_visible_in_tree():
+			continue
+		var d := i.global_position - from
+		if d.length() > 2.1 or front.angle_to(d) >= least:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(from, i.global_position, 1)
+		q.hit_from_inside = false
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty() or hit.position.distance_to(i.global_position) < 0.2:
+			best = i
+			least = front.angle_to(d)
+	return best

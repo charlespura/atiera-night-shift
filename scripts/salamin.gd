@@ -29,6 +29,10 @@ func _ready() -> void:
 	m.uv1_scale = Vector3(-1, 1, 1)
 	m.uv1_offset = Vector3(1, 0, 0)
 	material_override = m
+	if Settings.mobile:
+		_view.size = _view.size * 7 / 10
+		layers = 1 << 11
+		_cam.cull_mask &= ~(1 << 11)
 
 func use_environment(e: Environment) -> void:
 	var c: Environment = e.duplicate()

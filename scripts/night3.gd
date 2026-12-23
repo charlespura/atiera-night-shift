@@ -26,6 +26,13 @@ func setup() -> void:
 	hotel.part("Telepono205").visible = true
 	hotel.part("MusicBox").visible = false
 	hotel.item("nightlog").enabled = false
+	if Settings.mobile:
+		# mas kaunting hakbang sa repleksiyon ng tubig, para sa telepono
+		for k in ["BahaHall", "BahaD106"]:
+			var w: ShaderMaterial = (hotel.part(k) as MeshInstance3D).get_active_material(0)
+			w.set_shader_parameter("steps", [9, 13, 18][Settings.quality])
+			w.set_shader_parameter("first", 0.2)
+			w.set_shader_parameter("grow", [1.4, 1.28, 1.2][Settings.quality])
 	hotel.item("note").enabled = true
 
 func normal_lights() -> void:
