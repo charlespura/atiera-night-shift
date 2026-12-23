@@ -36,6 +36,13 @@ func until(f: String) -> void:
 func wait(s: float) -> void:
 	await get_tree().create_timer(s, false).timeout
 
+## Hinihintay ang susunod na frame at ibinabalik ang tagal nito. Hindi umuusad habang naka-pause.
+func tick() -> float:
+	await get_tree().process_frame
+	while get_tree().paused:
+		await get_tree().process_frame
+	return get_process_delta_time()
+
 func say(s: String, extra := 0.4) -> void:
 	hud.say(s)
 	await wait(2.0 + tr(s).length() * 0.055 + extra)

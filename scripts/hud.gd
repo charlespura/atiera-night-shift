@@ -226,6 +226,11 @@ func _build_note() -> void:
 
 func note(s: String) -> void:
 	_note_text.text = s
+	# paliitin ang sulat kung mahaba, para kasya sa papel
+	var fs := 20
+	while fs > 13 and _reg.get_multiline_string_size(tr(s), HORIZONTAL_ALIGNMENT_LEFT, 416, fs).y + tr(s).count("\n") * 5.0 + 24.0 > 490.0:
+		fs -= 1
+	_note_text.add_theme_font_size_override("font_size", fs)
 	_sub.text = ""
 	_note.visible = true
 	Sfx.play("step_carpet1", -4.0, 1.9)

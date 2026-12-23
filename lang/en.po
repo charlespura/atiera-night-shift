@@ -319,3 +319,410 @@ msgstr ""
 "Please fix it.\n"
 "Please fix it.\n"
 "Please fix it."
+
+# Ikalawang gabi: title, settings, monitor
+msgid "Ituloy sa ikalawang gabi"
+msgstr "Continue to the second night"
+
+msgid "Ulitin ang unang gabi"
+msgstr "Replay the first night"
+
+msgid "Ulitin ang ikalawang gabi"
+msgstr "Replay the second night"
+
+msgid "Liwanag"
+msgstr "Brightness"
+
+msgid "Pindutin ang 1"
+msgstr "Press 1"
+
+msgid "Pindutin ang 2"
+msgstr "Press 2"
+
+msgid "Tawagin ang elevator"
+msgstr "Call the elevator"
+
+msgid "Buksan ang mga parol"
+msgstr "Turn on the parols"
+
+msgid "Kunin ang mga tuwalya"
+msgstr "Take the towels"
+
+msgid "Basahin ang time card"
+msgstr "Read the time card"
+
+msgid "Basahin ang lumang night log"
+msgstr "Read the old night log"
+
+msgid "Isara ang music box"
+msgstr "Close the music box"
+
+msgid "Hawakan ang E para ikutin ang orasan"
+msgstr "Hold E to wind the clock"
+
+msgid "Pulutin ang time card"
+msgstr "Pick up the time card"
+
+msgid "Guest sa listahan: %d     Bilang ng sensor: %d"
+msgstr "Guests listed: %d     Sensor count: %d"
+
+msgid "Isara ang araw"
+msgstr "Close the day"
+
+msgid "Dapat magkapareho ang listahan at ang bilang bago isara ang araw."
+msgstr "The list and the count must match before you close the day."
+
+msgid "Listahan"
+msgstr "Listed"
+
+msgid "Bilang"
+msgstr "Counted"
+
+msgid "Kabuuang guest"
+msgstr "Total guests"
+
+msgid "Staff na naka-duty"
+msgstr "Staff on duty"
+
+msgid "Isumite ang audit"
+msgstr "Submit the audit"
+
+msgid "Paalala: naka-check in ka pa bilang guest sa D106."
+msgstr "Reminder: you are still checked in as a guest in D106."
+
+msgid "Tugma na ang audit. Naisara na ang araw."
+msgstr "The audit matches. The day is closed."
+
+msgid "Humihingi ng tuwalya"
+msgstr "Asked for towels"
+
+msgid "Reklamo: may naglalakad sa hallway"
+msgstr "Complaint: someone walking in the hallway"
+
+msgid "Ginagamit na bodega"
+msgstr "Used for storage"
+
+msgid "Disyembre 24, 12:00 AM"
+msgstr "December 24, 12:00 AM"
+
+# Ikalawang gabi: mga linya
+msgid "Wala akong gagawin sa taas ngayong gabi."
+msgstr "I have nothing to do upstairs tonight."
+
+msgid "Mamaya na. May gagawin pa ako rito."
+msgstr "Later. I still have things to do here."
+
+msgid "Mag-clock in muna ako."
+msgstr "I should clock in first."
+
+msgid "Uunahin ko muna ang nasa mesa."
+msgstr "I'll deal with the desk first."
+
+msgid "Buksan ang mga parol. Nasa tabi ng hallway ang switch."
+msgstr "Turn on the parols. The switch is beside the hallway."
+
+msgid "Noche Buena. Nasa bahay na ang lahat. Ako, nandito ulit."
+msgstr "Christmas Eve. Everyone else is home. And I'm here again."
+
+msgid "Ayan. Pasko na rin, kahit papaano."
+msgstr "There. It feels like Christmas, at least."
+
+msgid "Basahin ang endorsement ni Mika"
+msgstr "Read Mika's note"
+
+msgid "Tingnan ang Floor 2 sa ATIÉRA system"
+msgstr "Check Floor 2 in the ATIÉRA system"
+
+msgid "Tatlo ang guest sa listahan. Apat ang bilang ng sensor."
+msgstr "Three guests on the list. The sensor counts four."
+
+msgid "Tingnan ang 2nd floor sa CCTV, sa security room"
+msgstr "Check the 2nd floor on the CCTV in the security room"
+
+msgid "Tingnan ang camera 5 at 6"
+msgstr "Check cameras 5 and 6"
+
+msgid "May tao sa dulo. Naka-uniporme siya. Pero ako lang ang naka-duty."
+msgstr "Someone's at the far end, in uniform. But I'm the only one on duty."
+
+msgid "Tingnan ang camera 6"
+msgstr "Check camera 6"
+
+msgid "Walang tao. Pero may binibilang ang camera."
+msgstr "There's no one there. But the camera is counting someone."
+
+msgid "Kailangan kong umakyat. Dadalhin ko na rin ang mga tuwalya."
+msgstr "I have to go up. I'll bring the towels while I'm there."
+
+msgid "Sumakay ng elevator papunta sa 2nd floor"
+msgstr "Take the elevator to the 2nd floor"
+
+msgid "Kunin ang mga tuwalya sa housekeeping cart"
+msgstr "Take the towels from the housekeeping cart"
+
+msgid "Ihatid ang mga tuwalya sa D203"
+msgstr "Bring the towels to D203"
+
+msgid "Kausapin ang mga guest sa D202 at D204"
+msgstr "Talk to the guests in D202 and D204"
+
+msgid "Kukunin ko muna ang mga tuwalya."
+msgstr "I need to get the towels first."
+
+msgid "Tulog na sila. Hindi ko na dapat istorbohin."
+msgstr "They're asleep. I shouldn't disturb them."
+
+msgid "“Front desk po. Dala ko na po ang mga tuwalya.”"
+msgstr "“Front desk. I have your towels.”"
+
+msgid "“Salamat. Pakiiwan na lang diyan sa tapat.”"
+msgstr "“Thanks. Just leave them outside.”"
+
+msgid "“At pakisabi sa kasama mo, tama na ang katok. Kanina pa siya.”"
+msgstr "“And tell your coworker to stop knocking. He's been at it all night.”"
+
+msgid "Kasama? Mag-isa lang akong naka-duty."
+msgstr "Coworker? I'm the only one on duty."
+
+msgid "“’Yung matandang naka-uniporme? Pabalik-balik siya rito.”"
+msgstr "“The old man in the uniform? He keeps walking up and down.”"
+
+msgid "“Tumitigil siya sa bawat pinto. Parang nakikinig.”"
+msgstr "“He stops at every door. Like he's listening.”"
+
+msgid "“Tinanong ko kung sino ang hinahanap niya. D106 daw.”"
+msgstr "“I asked him who he was looking for. He said D106.”"
+
+msgid "“Tapos humarap siya sa akin. Wala siyang mata.”"
+msgstr "“Then he turned around. He has no eyes.”"
+
+msgid "Tatlong guest. Kumpleto. Kanino ang pang-apat na bilang?"
+msgstr "Three guests. All here. So who is the fourth?"
+
+msgid "Tingnan kung ano ang tumunog sa dulo ng hallway"
+msgstr "Find out what made that sound at the end of the hallway"
+
+msgid "Nandiyan lang siya kanina."
+msgstr "He was standing right there."
+
+msgid "Tingnan ang time card sa dulo ng hallway"
+msgstr "Look at the time card at the end of the hallway"
+
+msgid "Dalawampu’t limang taon. Hindi pa rin siya nakaka-clock out."
+msgstr "Twenty-five years. And he still hasn't clocked out."
+
+msgid "Alamin kung saan galing ang tugtog"
+msgstr "Find where the music is coming from"
+
+msgid "May tumutugtog sa D205. Bakante dapat ang D205."
+msgstr "Music, from D205. That room is supposed to be empty."
+
+msgid "Bodega na lang ito ngayon. Naka-lock."
+msgstr "It's just a storage room now. Locked."
+
+msgid "Tingnan ang mesa sa loob ng D205"
+msgstr "Look at the desk inside D205"
+
+msgid "Huwag kang gagalaw."
+msgstr "Don't move."
+
+msgid "Ikutin ang punch clock hanggang 6:00. C: tahimik na lakad. Tumayo lang kapag malapit siya."
+msgstr "Wind the punch clock to 6:00. C: walk quietly. Stand still when he is near."
+
+msgid "Tumigil ang orasan sa 2:58. Hindi siya makakauwi hangga’t hindi alas-sais."
+msgstr "The clock stopped at 2:58. He can't go home until it says six."
+
+msgid "Hindi siya nakakakita. Pero naririnig niya ang bawat hakbang."
+msgstr "He can't see. But he hears every step."
+
+msgid "Narinig niya. Lumayo ka roon, tapos tumayo ka lang."
+msgstr "He heard that. Move away from there, then stand still."
+
+msgid "Hindi tumutugon ang elevator."
+msgstr "The elevator isn't responding."
+
+msgid "“Naririnig kita.”"
+msgstr "“I can hear you.”"
+
+msgid "“Alas-sais na ba?”"
+msgstr "“Is it six already?”"
+
+msgid "“Opo. Tapos na po ang shift ninyo.”"
+msgstr "“Yes, sir. Your shift is over.”"
+
+msgid "“Labing-isang beses siyang tumawag.”"
+msgstr "“She called eleven times.”"
+
+msgid "“Hindi ko siya pinuntahan.”"
+msgstr "“I never went to her.”"
+
+msgid "“Salamat, hijo.”"
+msgstr "“Thank you, son.”"
+
+msgid "Bumalik sa front desk para isara ang audit"
+msgstr "Go back to the front desk and close the audit"
+
+msgid "Nakauwi na siya. Tatlo na lang ang bilang dito."
+msgstr "He's gone home. The count up here is three now."
+
+msgid "May time card sa sahig."
+msgstr "There's a time card on the floor."
+
+msgid "“Siya ang hindi dumating.”"
+msgstr "“He is the one who never came.”"
+
+msgid "“Ikaw, dumating ka.”"
+msgstr "“But you came.”"
+
+msgid "Tapos na ako sa taas."
+msgstr "I'm done upstairs."
+
+msgid "Isara ang araw sa ATIÉRA system"
+msgstr "Close the day in the ATIÉRA system"
+
+msgid "Walang staff na naka-duty. Kasama ako sa bilang ng guest."
+msgstr "No staff on duty. It counted me as a guest."
+
+msgid "“Front desk po, good morning.”"
+msgstr "“Front desk, good morning.”"
+
+msgid "“Si Sir Charles po ito, ’di ba? Sa D106?”"
+msgstr "“This is Mr. Charles, isn't it? In D106?”"
+
+msgid "“Itutuloy n’yo po ba ang check-out bukas?”"
+msgstr "“Will you still be checking out tomorrow?”"
+
+msgid "Wakas ng ikalawang gabi"
+msgstr "End of the second night"
+
+msgid "Nag-check out na si Mr. Miller kaninang umaga."
+msgstr "Mr. Miller checked out this morning."
+
+msgid "Naka-lock. Bakante na."
+msgstr "Locked. It's empty now."
+
+msgid "Bakante ang D201. Naka-lock."
+msgstr "D201 is vacant. Locked."
+
+# Ikalawang gabi: mga papel
+msgid ""
+"ENDORSEMENT – PM SHIFT\n"
+"\n"
+"Charles,\n"
+"\n"
+"Merry Christmas! May natirang lumpia sa pantry.\n"
+"\n"
+"Lumabas na guest ka raw sa D106. Bug lang siguro, ni-report ko na sa IT.\n"
+"\n"
+"Dalawa lang ngayong gabi:\n"
+"1. Mga tuwalya para sa D203. Nasa cart sa 2nd floor.\n"
+"2. Headcount. Mali raw ang bilang ng sensor sa taas.\n"
+"\n"
+"At huwag kang tatakbo sa 2nd floor pagkatapos ng alas-dos. Ayaw niya ng maingay.\n"
+"\n"
+"– Mika"
+msgstr ""
+"ENDORSEMENT – PM SHIFT\n"
+"\n"
+"Charles,\n"
+"\n"
+"Merry Christmas! There's lumpia left in the pantry.\n"
+"\n"
+"The system says you're a guest in D106. Probably just a bug, I already told IT.\n"
+"\n"
+"Only two things tonight:\n"
+"1. Towels for D203. They're on the cart on the 2nd floor.\n"
+"2. A headcount. The sensor upstairs is counting wrong.\n"
+"\n"
+"And don't run on the 2nd floor after two. He doesn't like noise.\n"
+"\n"
+"– Mika"
+
+msgid ""
+"ATIÉRA HOTEL\n"
+"TIME CARD\n"
+"\n"
+"Pangalan:  Ramon D.\n"
+"Posisyon:  Night Auditor\n"
+"\n"
+"Petsa:  Disyembre 23, 2001\n"
+"\n"
+"\n"
+"IN:   11:58 PM\n"
+"\n"
+"OUT:  ____________"
+msgstr ""
+"ATIÉRA HOTEL\n"
+"TIME CARD\n"
+"\n"
+"Name:  Ramon D.\n"
+"Position:  Night Auditor\n"
+"\n"
+"Date:  December 23, 2001\n"
+"\n"
+"\n"
+"IN:   11:58 PM\n"
+"\n"
+"OUT:  ____________"
+
+msgid ""
+"NIGHT LOG\n"
+"Disyembre 23, 2001\n"
+"Naka-duty: Ramon D.\n"
+"\n"
+"12:20 AM  Tumawag ang D106. Tumutulo ang aircon.\n"
+"12:41 AM  D106 ulit. Sabi ko, pagkatapos ng audit.\n"
+"1:15 AM  D106. Basa na raw pati kama.\n"
+"1:50 AM  D106. Pampito na. Hindi ko na sinagot.\n"
+"2:58 AM  Panlabing-isa. Matagal. Tapos tumigil.\n"
+"\n"
+"3:05 AM  Hindi tugma ang audit. May isang sobra.\n"
+"3:09 AM  Chineck-out ko na lang ang D106 sa system. Tugma na.\n"
+"\n"
+"6:00 AM  Walang lumabas sa D106.\n"
+"\n"
+"Hindi ko siya pinuntahan."
+msgstr ""
+"NIGHT LOG\n"
+"December 23, 2001\n"
+"On duty: Ramon D.\n"
+"\n"
+"12:20 AM  D106 called. The aircon is dripping.\n"
+"12:41 AM  D106 again. I said after the audit.\n"
+"1:15 AM  D106. She says the bed is wet now.\n"
+"1:50 AM  D106. The seventh time. I didn't pick up.\n"
+"2:58 AM  The eleventh. It rang for a long time. Then it stopped.\n"
+"\n"
+"3:05 AM  The audit doesn't match. One guest too many.\n"
+"3:09 AM  I just checked D106 out in the system. It matches now.\n"
+"\n"
+"6:00 AM  No one came out of D106.\n"
+"\n"
+"I never went to her."
+
+msgid ""
+"ATIÉRA HOTEL\n"
+"TIME CARD\n"
+"\n"
+"Pangalan:  Charles Pura\n"
+"Posisyon:  Night Auditor\n"
+"\n"
+"Petsa:  Disyembre 24, 2026\n"
+"\n"
+"\n"
+"IN:   12:00 AM\n"
+"\n"
+"OUT:  ____________"
+msgstr ""
+"ATIÉRA HOTEL\n"
+"TIME CARD\n"
+"\n"
+"Name:  Charles Pura\n"
+"Position:  Night Auditor\n"
+"\n"
+"Date:  December 24, 2026\n"
+"\n"
+"\n"
+"IN:   12:00 AM\n"
+"\n"
+"OUT:  ____________"
