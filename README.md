@@ -16,10 +16,18 @@ It grew out of two of my other projects:
 
 ## Play it
 
-1. Download **Godot 4.8** (standard version, free) from [godotengine.org](https://godotengine.org/download). There is nothing else to install.
+**Windows:** run `ATIERA_Night_Shift_Setup.exe`. If Windows says the publisher is unknown, click **More info**, then **Run anyway**.
+
+**Mac:** unzip `ATIERA_Night_Shift_Mac.zip`, drag the app into Applications, and open it. If macOS blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**.
+
+Players don't need Godot. The warnings appear because the game isn't signed with a paid developer certificate.
+
+### Run it from the source
+
+1. Download **Godot 4.8** (standard version, free) from [godotengine.org](https://godotengine.org/download).
 2. Clone this repository.
 3. Open Godot, choose **Import**, and pick `project.godot`. The first import takes a minute or so.
-4. Press **F5**.
+4. Press **F5** on Windows or **Cmd + B** on Mac.
 
 If it runs slowly, set Graphics to Low in Settings. High turns on real-time global illumination and needs a stronger GPU.
 
@@ -59,6 +67,10 @@ godot --headless --fixed-fps 60 --path . res://tests/playthrough.tscn -- --lang=
 ```
 
 The robot walks, looks, presses E, and clicks through the full story, including getting caught once. It fails if a door, item, or line of dialogue can't be reached, or if any text is missing its English version. Use `--lang=fil` to check Filipino.
+
+## Build the installers
+
+`packaging/build.sh` makes the Windows installer and the Mac app in `build/`. It needs Godot 4.8 with its export templates, and NSIS.
 
 ## Credits
 
