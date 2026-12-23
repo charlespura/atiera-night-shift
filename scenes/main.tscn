@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://scripts/auditor.gd" id="11"]
 [ext_resource type="PackedScene" path="res://assets/models/lalaki.glb" id="12"]
 [ext_resource type="Script" path="res://scripts/tao.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/kahalili.gd" id="14"]
+[ext_resource type="PackedScene" path="res://assets/models/kahalili.glb" id="15"]
 
 [sub_resource type="CapsuleShape3D" id="cap"]
 radius = 0.26
@@ -85,6 +87,11 @@ light_color = Color(1, 0.82, 0.6, 1)
 light_energy = 0.7
 light_specular = 0.4
 omni_range = 2.0
+
+[node name="Kahalili" type="Node3D" parent="."]
+script = ExtResource("14")
+
+[node name="Modelo" parent="Kahalili" instance=ExtResource("15")]
 
 [node name="Bantay" type="Node3D" parent="."]
 script = ExtResource("13")

@@ -108,4 +108,14 @@ save("music_box", verb(mb, 1.6, .3)[:len(mb)], .5)
 n = 5; t = t_(n); br_ = sum(filt(wn(n), f, f * 1.5) * a for f, a in ((260, 1), (520, .7), (1100, .25))) * np.maximum(0, np.sin(2 * np.pi * t / 2.5)) ** 1.6; save("breath", loop(br_, .4), .5)
 mu = np.zeros(int(2.4 * SR)); t = t_(2.4); f = 96 + 9 * np.sin(2 * np.pi * 1.3 * t) + 5 * np.interp(t, np.linspace(0, 2.4, 26), rng.normal(0, 1, 26)); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
 am = np.interp(t, np.linspace(0, 2.4, 22), np.r_[0, rng.uniform(.1, 1, 20), 0]); save("murmur", verb((filt(saw, 260, 900) + .5 * filt(saw, 1100, 2200)) * am, 1.6, .5), .55)
+
+# ================= GABI 3 =================
+s = 8; t = t_(s); wv = sum(filt(wn(s), f, f * 1.7) * g * (.6 + .4 * np.sin(2 * np.pi * r * t / s + ph)) for f, g, r, ph in ((180, .9, 3, 0), (420, .6, 5, 1), (900, .3, 7, 2), (2200, .12, 11, 3)))
+for _ in range(46):
+    k = rng.integers(0, len(wv) - 4000); f = rng.uniform(500, 1500); n = 3000; b = np.sin(2 * np.pi * (f + np.linspace(0, 260, n)) * np.arange(n) / SR) * env(n, .003, .018) * rng.uniform(.1, .45); wv[k:k + n] += b
+save("amb_water", loop(wv, 1), .5)
+n = int(5.2 * SR); dl = np.zeros(n); k = int(.35 * SR); q = np.sin(2 * np.pi * 941 * t_(.16)) + np.sin(2 * np.pi * 1336 * t_(.16)); dl[k:k + len(q)] += .8 * q   # pindot ng 0
+for s in (1.0, 3.1): q = (np.sin(2 * np.pi * 440 * t_(1.1)) + np.sin(2 * np.pi * 480 * t_(1.1))) * .5; q[:400] *= np.linspace(0, 1, 400); q[-400:] *= np.linspace(1, 0, 400); k = int(s * SR); dl[k:k + len(q)] += q
+save("dial", filt(dl, 300, 3200), .4)
+n = int(.9 * SR); z = filt(wn(.9), 1800, 9000) * (rng.random(n) > .9965).astype(float); z = np.convolve(z, np.exp(-np.arange(900) / 160.), "full")[:n] * filt(wn(.9), 900, 7000); save("spark", z / (np.abs(z).max() + 1e-9), .6)
 print(len(os.listdir(OUT)), "tunog")

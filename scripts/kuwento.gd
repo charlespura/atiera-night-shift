@@ -131,3 +131,41 @@ const ROOMS2 := [
 	{"no": "D204", "status": "Occupied", "guest": "Bea Navarro", "note": "Reklamo: may naglalakad sa hallway"},
 	{"no": "D205", "status": "Out of order", "guest": "", "note": "Ginagamit na bodega"},
 ]
+
+# ---------------------------------------------------------------- HULING GABI
+const NOTE3 := """ENDORSEMENT – NIGHT SHIFT
+
+Mika,
+
+Okay naman lahat. Tugma ang audit.
+
+D106, huwag n’yo nang pansinin.
+
+Kung tumawag ang D106, HUWAG NA NINYONG SAGUTIN. Sira lang ang linya.
+
+– Charles"""
+
+const NOTE_END := """ENDORSEMENT – NIGHT SHIFT
+
+Mika,
+
+Okay na ang lahat.
+
+D106, naayos na ang aircon. Puwede na ulit ibenta.
+
+Kung may tumawag, kahit anong oras, SAGUTIN N’YO. Tapos puntahan n’yo.
+
+Nakauwi na si Ms. Elena.
+
+Uuwi na rin ako.
+
+– Charles"""
+
+const ROOMS3 := [
+	{"no": "D101", "status": "Vacant ready", "guest": "", "note": "Cleaning: Inspected"},
+	{"no": "D102", "status": "Vacant ready", "guest": "", "note": "Cleaning: Inspected"},
+	{"no": "D103", "status": "Vacant ready", "guest": "", "note": "Cleaning: Inspected"},
+	{"no": "D104", "status": "Vacant ready", "guest": "", "note": "Cleaning: Inspected"},
+	{"no": "D105", "status": "Vacant ready", "guest": "", "note": "Cleaning: Inspected"},
+	{"no": "D106", "status": "Vacant ready", "guest": "", "note": "Checked out, 6:00 AM"},
+]

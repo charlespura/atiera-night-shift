@@ -8,6 +8,7 @@ signal room_opened(no: String)
 signal check_out_pressed
 signal floor_opened(n: int)
 signal audit_pressed
+signal remove_pressed
 
 const NAVY := Color("#183867")
 const BLUE := Color("#244b85")
@@ -18,7 +19,7 @@ const BG := Color("#f2f5fa")
 
 var rooms: Array = []
 var time_text := "11:54 PM"
-var page := "clock"      # clock, rooms, audit
+var page := "clock"      # clock, rooms, audit, excess (Gabi 3)
 var floors := [1]
 var floor_no := 1
 var sensor := {}         # bilang ng sensor kada palapag, hal. {1: 2, 2: 4}
@@ -56,6 +57,8 @@ func refresh() -> void:
 	add_child(bg)
 	if page == "clock":
 		_clock_page()
+	elif page == "excess":
+		_excess_page()
 	elif page == "audit":
 		_audit_page()
 	else:
@@ -195,6 +198,26 @@ func _rooms_page() -> void:
 		_panel(Rect2(590, 676, 666, 54), Color("#fdecec"), Color("#e9b4b4"), 8)
 		_text(Vector2(610, 691), message, 17, Color("#9c2020"), _bold)
 	_detail()
+
+## Gabi 3: isang guest na wala sa listahan, at isang button na nagtatanggal sa kanya.
+func _excess_page() -> void:
+	_frame("", "Night audit")
+	_text(Vector2(262, 92), "Hindi tugma ang audit", 28, INK, _title)
+	_text(Vector2(262, 134), "May 1 guest na wala sa listahan. Hindi maisasara ang araw.", 16, MUTED)
+	_panel(Rect2(262, 184, 760, 236))
+	_text(Vector2(290, 204), "D106", 34, INK, _title)
+	_badge(Vector2(996, 214), "Out of order" if audit_done else "Occupied")
+	var y := 262.0
+	for row in [["Guest", "Elena R."], ["Check-in", "Disyembre 23, 2001"], ["Nights", "9,133"]]:
+		_text(Vector2(290, y), row[0], 16, MUTED)
+		_text(Vector2(470, y - 2), row[1], 19, INK, _bold)
+		y += 46
+	if not audit_done:
+		_button(Rect2(262, 452, 380, 60), "Tanggalin sa system", func() -> void: remove_pressed.emit())
+		_text(Vector2(262, 530), "Hindi na ito mababawi.", 15, MUTED)
+	else:
+		_panel(Rect2(262, 452, 760, 60), Color("#e9f5ec"), Color.TRANSPARENT, 8)
+		_text(Vector2(284, 470), message, 19, Color("#1f6b38"), _bold)
 
 func _audit_page() -> void:
 	_frame("", "Night audit")

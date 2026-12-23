@@ -15,6 +15,8 @@ var can_move := false
 var can_walk := true
 ## Gaano kaingay ang galaw ngayon: 0 nakatayo, 0.2 tahimik, 0.6 lakad, 1 takbo.
 var noise := 0.0
+## Totoo kapag may baha sa ground floor (Gabi 3).
+var flooded := false
 var has_flashlight := true
 var target: Interactable
 var hold := 0.0
@@ -124,7 +126,7 @@ func surface() -> String:
 	if p.x > 40.0:
 		return "marble" if p.x > 66.0 else "carpet"
 	if p.z < -0.1 and p.x > 2.0:
-		return "carpet"
+		return "wet" if flooded else "carpet"
 	return "marble"
 
 func _aim(dt: float) -> void:

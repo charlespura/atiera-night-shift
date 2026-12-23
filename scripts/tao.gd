@@ -52,6 +52,33 @@ func cctv_only(on: bool) -> void:
 	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		m.layers = 1 << 10 if on else 1
 
+## Mga puntong dadaanan ng mga naglalakad (tingnan ang mapa sa tools/build_hotel.gd).
+static func paths() -> AStar3D:
+	var a := AStar3D.new()
+	var pts := [Vector3(-5.05, 0, -1.2), Vector3(-5.05, 0, 0.9), Vector3(-5.05, 0, 3.4), Vector3(1.9, 0, 3.4), Vector3(4.1, 0, 1.6), Vector3(4.1, 0, -4), Vector3(4.1, 0, -10), Vector3(4.1, 0, -17.5), Vector3(4.1, 0, -20.8),
+		Vector3(-2.2, 0, 1.05), Vector3(1.9, 0, 1.0), Vector3(0.75, 0, 8.7), Vector3(5.9, 0, -17.5), Vector3(7.6, 0, -17.3),
+		Vector3(65.2, 0, 5.95), Vector3(57, 0, 5.95), Vector3(49.5, 0, 5.8), Vector3(49.5, 0, 3.9)]
+	for i in pts.size():
+		a.add_point(i, pts[i])
+	for l in [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [1, 9], [9, 10], [10, 3], [10, 4], [3, 11], [4, 11], [7, 12], [12, 13], [14, 15], [15, 16], [16, 17]]:
+		a.connect_points(l[0], l[1])
+	return a
+
+func _clear(p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.6, Vector3(p.x, 0.6, p.z), 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+## Saan hahakbang papunta sa goal: diretso kung walang harang, kung hindi ay sa pinakamalayong puntong kita mula rito.
+func next_step(path: AStar3D, goal: Vector3) -> Vector3:
+	if _clear(goal):
+		return goal
+	var ids := path.get_id_path(path.get_closest_point(global_position), path.get_closest_point(goal))
+	for k in range(ids.size() - 1, -1, -1):
+		var p := path.get_point_position(ids[k])
+		if p.distance_to(global_position) > 0.1 and _clear(p):
+			return p
+	return path.get_point_position(ids[0]) if not ids.is_empty() else goal
+
 func turn_to(p: Vector3) -> void:
 	var d := p - global_position
 	if Vector2(d.x, d.z).length() > 0.05:
