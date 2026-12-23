@@ -5,6 +5,7 @@ extends Node3D
 @onready var player: Player = $Player
 @onready var babae: Babae = $Babae
 @onready var auditor: Auditor = $Auditor
+@onready var doble: Kahalili = $Kahalili
 @onready var bantay: Tao = $Bantay
 @onready var hud: HUD = $HUD
 @onready var cctv: CCTVSystem = $CCTV
@@ -47,6 +48,8 @@ func _ready_night(n: Night, no := 1) -> void:
 		n.set(k, get(k))
 	if n is Night2:
 		n.auditor = auditor
+	if n is Night3:
+		n.doble = doble
 	n.world_env = env
 	n.setup()
 	n.finished.connect(func() -> void:
@@ -59,12 +62,12 @@ func start(no := 1) -> void:
 		return
 	hud.hide_title()
 	await hud.fade(1.0, 1.0)
-	if no == 2:
+	if no > 1:
 		night.free()
-		var n := Night2.new()
+		var n: Night = Night2.new() if no == 2 else Night3.new()
 		n.name = "Night"
 		add_child(n)
-		_ready_night(n, 2)
+		_ready_night(n, no)
 	player.cam.make_current()
 	hud.playing(true)
 	night.run()

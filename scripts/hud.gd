@@ -41,6 +41,7 @@ var _pause: Control
 var _card: Control
 var _settings_box: Control
 var _lang_buttons := {}
+var _count_label: Label
 var _lang_pick: OptionButton
 var _cam_hint: Label
 var _hints := {}             # label -> [unlapi, teksto] para sa mga may kasamang key
@@ -183,6 +184,10 @@ func fade(to: float, time: float) -> void:
 	var t := create_tween()
 	t.tween_property(_fade, "color:a", to, time)
 	await t.finished
+
+## Kulay ng pagdilim o pagliwanag ng buong screen.
+func fade_color(c: Color) -> void:
+	_fade.color = Color(c, _fade.color.a)
 
 func blackout(on: bool) -> void:
 	_fade.color.a = 1.0 if on else 0.0
@@ -365,12 +370,17 @@ func _build_title() -> void:
 	if done == 0:
 		menu.append(["Simulan ang shift", func() -> void: start_pressed.emit(1)])
 	elif done < Progress.NIGHTS:
-		menu.append([["", "Ituloy sa ikalawang gabi"][done], func() -> void: start_pressed.emit(done + 1)])
+		menu.append([["", "Ituloy sa ikalawang gabi", "Ituloy sa huling gabi"][done], func() -> void: start_pressed.emit(done + 1)])
 	for i in done:
-		menu.append([["Ulitin ang unang gabi", "Ulitin ang ikalawang gabi"][i], func() -> void: start_pressed.emit(i + 1)])
+		menu.append([["Ulitin ang unang gabi", "Ulitin ang ikalawang gabi", "Ulitin ang huling gabi"][i], func() -> void: start_pressed.emit(i + 1)])
 	for b in menu + [["Settings", func() -> void: _settings_box.visible = true], ["Lumabas", func() -> void: get_tree().quit()]]:
 		_place(_btn(b[0], b[1]), 0, 0.5, Rect2(90, y, 340, 44), _title)
 		y += 50
+	if done == Progress.NIGHTS:
+		var w := _label("", 17, Color(GOLD, 0.8), _reg)
+		w.text = tr("Mga wakas na nakita: %d sa 2") % Progress.endings().size()
+		_place(w, 0, 0.5, Rect2(90, -44, 500, 28), _title)
+		_count_label = w
 	# pagpili ng wika, nasa title mismo para madaling makita
 	var x := 90.0
 	for l: String in Settings.LANGS:
@@ -390,6 +400,8 @@ func _refresh_language() -> void:
 		_lang_buttons[l].add_theme_color_override("font_color", GOLD if on else Color(1, 1, 1, 0.45))
 	for h: Label in _hints:
 		h.text = _hints[h][0] + tr(_hints[h][1])
+	if _count_label:
+		_count_label.text = tr("Mga wakas na nakita: %d sa 2") % Progress.endings().size()
 	if _lang_pick:
 		_lang_pick.selected = Settings.LANGS.keys().find(Settings.language)
 
@@ -474,7 +486,8 @@ func set_pause(on: bool) -> void:
 	_pause.visible = on
 	mouse(on or overlay != "")
 
-func end_card(big: String, small: String) -> void:
+## `light` = puti ang likod imbes na itim. `tiny` = maliit na linya sa ilalim.
+func end_card(big: String, small: String, tiny := "", light := false) -> void:
 	_card = _full(Control.new())
 	_root.add_child(_card)
 	var a := _label(big, 76, GOLD, _serif)
@@ -483,5 +496,13 @@ func end_card(big: String, small: String) -> void:
 	var b := _label(small, 24, Color(0.85, 0.83, 0.8), _reg)
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(b, 0.5, 0.5, Rect2(-500, 14, 1000, 40), _card)
+	if tiny != "":
+		var c := _label(tiny, 18, Color(0.85, 0.83, 0.8, 0.65), _reg)
+		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_place(c, 0.5, 0.5, Rect2(-500, 66, 1000, 60), _card)
+	if light:
+		a.add_theme_color_override("font_color", Color(0.42, 0.27, 0.08))
+		for l: Label in _card.get_children().slice(1):
+			l.add_theme_color_override("font_color", Color(0.24, 0.2, 0.16))
 	_card.modulate.a = 0.0
 	create_tween().tween_property(_card, "modulate:a", 1.0, 2.0)

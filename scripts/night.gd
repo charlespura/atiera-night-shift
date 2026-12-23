@@ -24,6 +24,7 @@ var _ringing := false
 var _drip_t := 0.0
 var _hb := 0.0
 var _chase_off := false
+var _night_env := []
 
 # ---------------------------------------------------------------- pantulong
 func flag(f: String) -> void:
@@ -569,9 +570,8 @@ func check_out() -> void:
 	hud.blackout(true)
 	await wait(2.5)
 
-func morning() -> void:
-	scene_name = "morning"
-	set_clock(5, 58)
+## Pinapapasok ang liwanag ng umaga sa lobby.
+func dawn() -> void:
 	normal_lights()
 	hotel.lights("lobby", 0.22)
 	hotel.lights("exit", 1.0)
@@ -587,12 +587,28 @@ func morning() -> void:
 	sky.omni_attenuation = 0.9
 	hotel.add_child(sky)
 	sky.position = Vector3(0, 2.1, 9.0)
+	sky.name = "LiwanagNgLangit"
 	var env := world_env.environment
+	_night_env = [env.background_color, env.background_energy_multiplier, env.ambient_light_color]
 	env.background_color = Color(0.95, 0.86, 0.78)
 	env.background_energy_multiplier = 1.4
 	env.ambient_light_color = Color(0.5, 0.5, 0.55)
 	Settings.ambient = 1.8
 	hotel.part("Ulan").visible = false
+
+## Ibinabalik ang gabi pagkatapos ng dawn().
+func nightfall() -> void:
+	var env := world_env.environment
+	env.background_color = _night_env[0]
+	env.background_energy_multiplier = _night_env[1]
+	env.ambient_light_color = _night_env[2]
+	(hotel.part("Araw") as Light3D).visible = false
+	hotel.get_node("LiwanagNgLangit").free()
+
+func morning() -> void:
+	scene_name = "morning"
+	set_clock(5, 58)
+	dawn()
 	player.global_position = Vector3(-2.2, 0.02, 1.0)
 	player.face(Vector3(0.4, 1.4, 10))
 	player.torch.visible = false

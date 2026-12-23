@@ -249,3 +249,23 @@ def parol():
             tri(q - side, q + side, e, pal[1] if k % 2 else pal[0], 2)
     m = trimesh.Trimesh(np.array(V), np.array(F), process=False); return mat(m, None, .6, vc=np.array(C))
 export("parol", {"Parol": parol()})
+
+# ================= GABI 3 =================
+# Parehong uniporme at buhok ng player, pero hindi natapos ang mukha: mababaw na lubog lang kung saan dapat may mata at bibig.
+def blank_skin(p):
+    d = smin(ellipsoid(p, (0, 1.64, -.005), (.078, .108, .097)), ellipsoid(p, (0, 1.582, .028), (.056, .062, .061)), .045)
+    d = smin(d, capsule(p, (0, 1.4, -.01), (0, 1.55, -.005), .056, .052), .03)
+    d = smin(d, capsule(p, (0, 1.65, .080), (0, 1.615, .088), .008, .013), .03)
+    d = -smin(-d, ellipsoid(p, (0, 1.578, .104), (.026, .006, .012)), .014)
+    for s in (-1, 1):
+        d = -smin(-d, ellipsoid(p, (s * .032, 1.648, .104), (.021, .014, .019)), .016)
+        d = smin(d, ellipsoid(p, (s * .080, 1.632, -.008), (.011, .032, .021)), .008)
+        d = np.minimum(d, smin(capsule(p, (s * .25, .885, .035), (s * .252, .84, .045), .027, .028), ellipsoid(p, (s * .252, .795, .05), (.02, .046, .038)), .02))
+        for k in range(4):
+            zf = .022 + k * .02; d = np.minimum(d, capsule(p, (s * .252, .77, zf), (s * .24, .77 - (.075, .088, .083, .064)[k], zf + .014), .0098, .0072))
+        d = np.minimum(d, capsule(p, (s * .243, .81, .083), (s * .228, .757, .104), .0108, .008))
+    return d
+sk3 = mesh_from(blank_skin, (-.3, .64, -.13), (.3, 1.77, .16), .0042); v = sk3.vertices
+c = np.tile([.53, .43, .36], (len(v), 1)) + rng.normal(0, .007, (len(v), 1))
+dent = np.exp(-(((np.abs(v[:, 0]) - .032) / .024) ** 2 + ((v[:, 1] - 1.648) / .016) ** 2)) + .8 * np.exp(-((v[:, 0] / .028) ** 2 + ((v[:, 1] - 1.578) / .007) ** 2)); c = c * (1 - .4 * dent * (v[:, 2] > .05))[:, None]
+export("kahalili", {"Damit": mat(mb, None, .85, vc=ME), "Balat": mat(sk3, None, .6, vc=c), "BuhokMaikli": mat(hr2, None, .5, vc=np.tile([.035, .03, .028], (len(hr2.vertices), 1)))})

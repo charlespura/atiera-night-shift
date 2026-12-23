@@ -14,6 +14,7 @@ var last_sub := ""
 var only: PackedStringArray = []
 var seen_text := {}
 var night_no := 1
+var ending := 2
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -25,6 +26,8 @@ func _ready() -> void:
 			TranslationServer.set_locale(Settings.language)
 		if a.begins_with("--night="):
 			night_no = int(a.trim_prefix("--night="))
+		if a.begins_with("--ending="):
+			ending = int(a.trim_prefix("--ending="))
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=").split(",")
 		if a.begins_with("--quality="):
@@ -41,7 +44,9 @@ func _ready() -> void:
 	hud = main.hud
 	if shots != "":
 		RenderingServer.render_loop_enabled = false
-	if night_no == 2:
+	if night_no == 3:
+		play3()
+	elif night_no == 2:
 		play2()
 	else:
 		play()
@@ -596,6 +601,245 @@ func play2() -> void:
 	await wait(2.6)
 	await shot("52_end", 6)
 	done()
+
+# ---------------------------------------------------------------- HULING GABI
+## Naglalakad nang hindi tinitingnan ang kahalili (at ang nasa likod, kung may inihahatid).
+func slip(pts: Array, run := false) -> void:
+	var k: Kahalili = main.doble
+	for q: Vector2 in pts:
+		var goal := Vector3(q.x, 0, q.y)
+		var t0 := t
+		while true:
+			var d := goal - p.global_position
+			d.y = 0
+			if d.length() < 0.18 or n.flags.has("caught"):
+				break
+			if t - t0 > 30.0:
+				fail("naipit (hindi nakatingin) papunta sa %s" % q)
+				break
+			var look := d.normalized()
+			if k.visible:
+				var to := k.global_position - p.global_position
+				to.y = 0
+				var a := look.signed_angle_to(to.normalized(), Vector3.UP)
+				if absf(a) < 1.0:
+					look = to.normalized().rotated(Vector3.UP, -1.05 * (signf(a) if a != 0.0 else 1.0))
+			p.face(p.global_position + look * 3.0 + Vector3.UP * 1.5)
+			p.auto_dir = d.normalized()
+			p.auto_run = run
+			await get_tree().physics_frame
+	p.auto_dir = Vector3.ZERO
+	p.auto_run = false
+	await get_tree().physics_frame
+
+func answer(id: String, next_scene: String, limit := 60.0) -> bool:
+	await use(id)
+	return await until(func() -> bool: return n.scene_name == next_scene, next_scene, limit)
+
+func play3() -> void:
+	await wait(2.6)
+	check_menu("Ituloy sa huling gabi")
+	hud.start_pressed.emit(3)
+	if not await until(func() -> bool: return main.night.scene_name == "wake", "simula"):
+		await done()
+		return
+	n = main.night
+	var k: Kahalili = main.doble
+	await until(func() -> bool: return p.can_move, "gising na", 10)
+	await wait(2.0)
+	await shot("60_wake")
+	await walk([Vector2(7.2, -17.3), Vector2(6.3, -17.45)])
+	await use("door_D106")
+	await until(func() -> bool: return n.hotel.item("phone_106").enabled, "telepono sa D106", 10)
+	for i in 3:
+		await walk([Vector2(7.6, -16.4)])
+		await use("phone_106")
+		if i < 2:
+			await until(func() -> bool: return n.hotel.item("phone_106").enabled, "puwedeng tumawag ulit (%d)" % i, 60)
+	await until(func() -> bool: return main.babae.visible, "sa tabi ng aparador", 30)
+	p.face(main.babae.global_position + Vector3.UP * 1.3)
+	await wait(1.0)
+	await shot("61_wardrobe")
+	await until(func() -> bool: return n.hotel.item("my_id").enabled, "ID", 20)
+	await wait(1.4)
+	await walk([Vector2(6.9, -16.3)])
+	p.face(Vector3(6.05, 1.05, -15.9))
+	await wait(0.2)
+	await shot("62_id")
+	await use("my_id")
+	await walk([Vector2(6.4, -17.45)])
+	await use("door_D106")
+	await wait(2.2)
+	await walk([Vector2(4.2, -17.5), Vector2(4.1, -11.0)])
+	await until(func() -> bool: return not n.hotel.part("Pinto_D106").visible, "nawala ang pinto", 5)
+	p.face(Vector3(4.9, 1.2, -17.5))
+	await wait(0.3)
+	await shot("63_no_door")
+	await walk([Vector2(4.1, -1.0), Vector2(4.1, 1.2)])
+	p.face(k.global_position + Vector3.UP * 1.4)
+	await wait(0.4)
+	await shot("64_front_desk")
+	if not await until(func() -> bool: return n._ring_id == "phone", "tumunog ang telepono", 15):
+		await done()
+		return
+	# titigan siya para mahuli
+	var t1 := t
+	while not n.flags.has("caught") and t - t1 < 25.0:
+		p.face(k.global_position + Vector3.UP * 1.45)
+		await get_tree().physics_frame
+	if not n.flags.has("caught"):
+		fail("hindi siya lumapit kahit tinitigan")
+	await wait(0.4)
+	await shot("65_taken")
+	await until(func() -> bool: return not n.flags.has("caught") and p.can_move, "checkpoint", 15)
+	log_("nahuli; susubukan nang hindi tumitingin")
+	var was := k.global_position
+	await slip([Vector2(4.1, 1.4), Vector2(1.9, 3.4), Vector2(-0.4, 3.2)])
+	if k.global_position.distance_to(was) > 0.5:
+		fail("gumalaw siya kahit hindi tinitingnan: %.2f m" % k.global_position.distance_to(was))
+	await slip([Vector2(1.7, 3.0), Vector2(1.7, 1.0), Vector2(-0.7, 1.0)])
+	if not await answer("phone", "hall_call"):
+		await done()
+		return
+	await slip([Vector2(1.9, 1.0), Vector2(4.0, 0.4), Vector2(3.9, -7.3)])
+	p.face(k.global_position + Vector3.UP * 1.3)
+	await wait(0.1)
+	await shot("66_hall")
+	if not await answer("phone_hall", "upstairs"):
+		await done()
+		return
+	await slip([Vector2(4.6, -3.0), Vector2(4.7, 0.8), Vector2(4.9, 4.7)])
+	await use("elev_call1")
+	await ride(2)
+	await use("elev_go1")
+	if not await until(func() -> bool: return n.flags.has("at_2"), "2nd floor", 20):
+		await done()
+		return
+	await slip([Vector2(64.9, 5.95), Vector2(58.6, 5.6), Vector2(57.3, 5.8)])
+	await shot("67_second_floor")
+	if not await answer("phone_2f", "old_room"):
+		await done()
+		return
+	await slip([Vector2(53.0, 5.5), Vector2(49.5, 5.6)])
+	await use("door_D205")
+	await wait(1.8)
+	await slip([Vector2(49.5, 4.2), Vector2(50.0, 1.4)])
+	if not await answer("phone_205", "going_down", 90):
+		await done()
+		return
+	await slip([Vector2(49.5, 4.0), Vector2(49.5, 5.6), Vector2(54.0, 5.3), Vector2(58.0, 5.4), Vector2(65.0, 5.2)])
+	await use("elev_call2")
+	await ride(1)
+	await use("elev_go2")
+	await until(func() -> bool: return k.visible and not main.bantay.visible, "sa salamin", 20)
+	await wait(3.4)
+	await shot("68_reflection", 10)
+	if not await until(func() -> bool: return n.scene_name == "choose", "choose", 30):
+		await done()
+		return
+	await wait(1.0)
+	await walk([Vector2(4.9, 4.4), Vector2(1.9, 3.4), Vector2(1.9, 1.0), Vector2(-1.6, 1.0)])
+	p.face(k.global_position + Vector3.UP * 1.4)
+	await wait(0.5)
+	await shot("69_choice")
+	if ending == 1:
+		await walk([Vector2(-2.2, 1.05)])
+		await use("terminal")
+		await until(func() -> bool: return hud.overlay == "pms", "bukas ang system", 5)
+		await shot("70_remove", 6)
+		await click(Vector2(450, 482))
+		if not await until(func() -> bool: return n.scene_name == "ending_one", "unang wakas", 5):
+			await done()
+			return
+		await until(func() -> bool: return n.flags.has("may_leave") and p.can_move, "umaga", 25)
+		await wait(2.5)
+		await shot("71_false_morning")
+		await walk([Vector2(1.9, 1.0), Vector2(1.9, 3.4), Vector2(0.3, 8.9)])
+		await use("entrance")
+		await until(func() -> bool: return hud.subtitle().contains("Tumutulo"), "bumalik sa D106", 40)
+		await shot("72_back_again")
+		await until(func() -> bool: return hud._card != null, "unang wakas", 40)
+		await wait(2.6)
+		await shot("73_end_one", 6)
+		await done()
+		return
+	await use("phone")
+	if not await until(func() -> bool: return n.scene_name == "go_to_her", "sinagot", 5):
+		await done()
+		return
+	await until(func() -> bool: return n._ring_id == "" and p.can_move and k.mode == Kahalili.Mode.NAGHIHINTAY, "hallway", 25)
+	p.toggle_torch()
+	await slip([Vector2(1.9, 1.0), Vector2(4.0, 0.6)])
+	p.face(Vector3(3.2, 1.3, -12))
+	await wait(0.1)
+	await shot("74_dark_hall")
+	await slip([Vector2(3.6, -6.5), Vector2(3.6, -11.0), Vector2(4.1, -17.5)])
+	await use("door_D106")
+	await until(func() -> bool: return n.scene_name == "her_room", "D106", 8)
+	await wait(1.4)
+	await walk([Vector2(5.95, -17.5)])
+	p.face(Vector3(8.2, 1.4, -18.7))
+	await wait(0.6)
+	await shot("75_her")
+	await walk([Vector2(6.1, -18.1)])
+	p.face(n.hotel.item("room_breaker").global_position)
+	await wait(0.3)
+	p.auto_use = true
+	await until(func() -> bool: return n.flags.has("room_breaker"), "breaker", 8)
+	p.auto_use = false
+	await wait(2.8)
+	await shot("76_she_waits")
+	if not await until(func() -> bool: return n.scene_name == "walk_her_out", "ihatid", 40):
+		await done()
+		return
+	await wait(0.6)
+	await slip([Vector2(4.4, -17.4), Vector2(4.5, -14.0)])
+	await wait(1.0)
+	await shot("77_walk_out")
+	await slip([Vector2(4.75, -9.0), Vector2(4.7, -5.0), Vector2(4.1, 0.8), Vector2(1.9, 3.4), Vector2(0.3, 8.8)])
+	p.face(Vector3(0, 1.2, 10))
+	log_("layo niya sa pinto: %.1f m" % main.babae.global_position.distance_to(p.global_position))
+	t1 = t
+	while not n.flags.has("go_home") and t - t1 < 25.0:
+		await use("entrance")
+		await wait(1.5)
+	if not await until(func() -> bool: return n.scene_name == "ending_two", "umaga", 5):
+		await done()
+		return
+	await until(func() -> bool: return hud.subtitle().contains("Uuwi na po"), "paalam", 40)
+	await shot("78_goodbye")
+	await until(func() -> bool: return main.babae.global_position.z > 12.0, "lumabas siya", 30)
+	await shot("79_outside")
+	await until(func() -> bool: return p.can_move, "tapos na", 40)
+	await walk([Vector2(0.4, 6.4), Vector2(1.9, 3.4)])
+	p.face(k.global_position + Vector3.UP * 1.4)
+	await wait(0.4)
+	await shot("80_desk_morning")
+	await until(func() -> bool: return n.flags.has("desk_free"), "libre na ang desk", 20)
+	await wait(1.2)
+	await walk([Vector2(1.9, 1.0), Vector2(-2.2, 1.05)])
+	await use("terminal")
+	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system", 5)
+	await click(Vector2(420, 498))
+	if not await until(func() -> bool: return n.flags.has("audit"), "isumite", 5):
+		await done()
+		return
+	await wait(1.0)
+	await shot("81_last_audit", 6)
+	await wait(1.0)
+	await key(KEY_ESCAPE)
+	await until(func() -> bool: return n.flags.has("write_note"), "endorsement", 5)
+	await walk([Vector2(-2.9, 1.1)])
+	await use("note")
+	await shot("82_last_note", 8)
+	await key(KEY_E)
+	await until(func() -> bool: return n.flags.has("note_left"), "naiwan ang note", 5)
+	await walk([Vector2(1.9, 1.0), Vector2(1.9, 3.4), Vector2(0.1, 8.9)])
+	await use("entrance")
+	await until(func() -> bool: return hud._card != null, "ikalawang wakas", 20)
+	await wait(2.6)
+	await shot("83_end_two", 6)
+	await done()
 
 ## Tama ba ang mga pagpipilian sa title ayon sa natapos nang gabi?
 func check_menu(want: String) -> void:

@@ -353,7 +353,7 @@ func seg(n: String, axis: String, pos: float, a: float, b: float, y0: float, y1:
 	box(n, c, s, m, uv, bevel, solid)
 
 ## Balat ng pader sa isang gilid: side = +1 o -1 (kung saan nakaharap).
-func finish(axis: String, face: float, side: float, a: float, b: float, h: float, style: String, holes := []) -> void:
+func finish(axis: String, face: float, side: float, a: float, b: float, h: float, style: String, holes := [], crown := true) -> void:
 	for r in runs(a, b, h, holes):
 		var low: bool = r[2] == 0.0
 		match style:
@@ -377,7 +377,7 @@ func finish(axis: String, face: float, side: float, a: float, b: float, h: float
 				if low:
 					seg("Pintura", axis, face + side * 0.003, r[0], r[1], 0.0, 1.2, 0.006, "paint_low")
 					seg("Skirting", axis, face + side * 0.006, r[0], r[1], 0.0, 0.1, 0.012, "plastic_black", 0.003)
-	if style != "security":
+	if style != "security" and crown:
 		seg("Crown", axis, face + side * 0.03, a, b, h - 0.1, h, 0.06, "trim", 0.02)
 		seg("Crown2", axis, face + side * 0.015, a, b, h - 0.15, h - 0.1, 0.03, "trim", 0.008)
 
@@ -471,12 +471,21 @@ func lobby() -> void:
 	# salamin na entrada
 	for x in [-3.0, -1.5, 0.0, 1.5, 3.0]:
 		box("Poste", Vector3(x, 1.5, 10.08), Vector3(0.07, 3.0, 0.1), "dark_metal", 0, 0.006)
-	for y in [0.05, 2.35, 2.97]:
+	for y in [2.35, 2.97]:
 		box("Tawid", Vector3(0, y, 10.08), Vector3(6.0, 0.08, 0.09), "dark_metal", 0, 0.006, false)
-	for i in 4:
+	for x in [-2.25, 2.25]:
+		box("Tawid", Vector3(x, 0.05, 10.08), Vector3(1.5, 0.08, 0.09), "dark_metal", 0, 0.006, false)
+	box("Hakbang", Vector3(0, 0.006, 10.08), Vector3(3.0, 0.012, 0.14), "dark_metal", 0, 0.002, false)
+	for i in [0, 3]:
 		box("Salamin", Vector3(-2.25 + i * 1.5, 1.5, 10.08), Vector3(1.44, 2.9, 0.012), "glass", 0, 0.0)
-	for x in [-0.12, 0.12]:
-		cyl("Pull", Vector3(x, 1.15, 9.96), 0.014, 0.7, "brass")
+	for k in [["PintoLabasA", -1], ["PintoLabasB", 1]]:   # ang dalawang gitna ay bumubukas palabas (Gabi 3)
+		var s: int = k[1]
+		box("Transom", Vector3(s * 0.75, 2.66, 10.08), Vector3(1.44, 0.58, 0.012), "glass", 0, 0.0)
+		group(k[0], L, Vector3(s * 1.46, 0, 10.08))
+		box("Salamin", Vector3(-s * 0.71, 1.2, 0), Vector3(1.42, 2.2, 0.012), "glass", 0, 0.0)
+		cyl("Pull", Vector3(-s * 1.34, 1.15, -0.12), 0.014, 0.7, "brass")
+		at = L
+	blocker("EntradaBlock", Vector3(0, 1.2, 10.3), Vector3(3.2, 2.4, 0.1))
 	use("entrance", "Lumabas sa pinto", Vector3(0, 1.2, 10.0), Vector3(1.4, 2.0, 0.3))
 	box("Doormat", Vector3(0, 0.008, 8.9), Vector3(2.6, 0.016, 1.5), "navy_fabric", 0, 0.004, false)
 	# haligi
@@ -682,7 +691,8 @@ func hallway() -> void:
 	for z in [-0.42, 0.42]:
 		for x in [-0.09, 0.09]:
 			box("ConsolePaa", Vector3(3.17 + x, 0.39, -7.3 + z), Vector3(0.02, 0.78, 0.02), "brass", 0, 0.004, false)
-	model("HallVase", "GlassVaseFlowers", Vector3(3.17, 0.818, -7.3), 80)
+	model("HallVase", "GlassVaseFlowers", Vector3(3.17, 0.818, -7.12), 80)
+	phone("TeleponoHall", "phone_hall", Vector3(3.17, 0.818, -7.56), 90)
 	painting(2, Vector3(3.01, 1.72, -7.3), 90, 0.85)
 	painting(3, Vector3(5.19, 1.65, -7.3), -90, 0.8)
 	painting(1, Vector3(3.01, 1.65, -12.7), 90, 0.8)
@@ -696,6 +706,13 @@ func hallway() -> void:
 	cctv("CAM2", Vector3(4.1, 2.38, -0.55), Vector3(4.1, 0.6, -9.0), 62)
 	cctv("CAM3", Vector3(3.25, 2.38, -21.6), Vector3(4.7, 0.7, -15.5), 72)
 	emergency(Vector3(4.1, 2.35, -0.24), 180)
+	# Gabi 3: baha, at ang pader na lumalabas kung nasaan dapat ang D106
+	water("BahaHall", Vector3(4.1, 0.024, -11.0), Vector2(2.2, 21.8))
+	group("Takip106", H)
+	span("Pader", Vector3(5.205, 0, -18.12), Vector3(5.32, 2.26, -16.88), "plaster", 1, 0.0, false)
+	finish("z", 5.2, -1, -18.12, -16.88, 2.26, "hotel", [], false)
+	at.visible = false
+	at = H
 	# mga basang bakas ng paa (nakatago hanggang sa event)
 	group("Bakas", H)
 	at.visible = false
@@ -842,6 +859,24 @@ func d106() -> void:
 	box("RegCard", Vector3(bx + 0.1, 0.685, -18.7), Vector3(0.15, 0.003, 0.21), "paper", 0, 0.0, false).rotation_degrees.y = 24
 	use("regcard", "Kunin ang registration card", Vector3(bx + 0.1, 0.72, -18.7), Vector3(0.36, 0.22, 0.36), false)
 	use("tv", "TV", Vector3(bx, 1.2, -15.3), Vector3(1.24, 0.72, 0.16), false)
+	# Gabi 3
+	phone("Telepono106", "phone_106", Vector3(7.6, 0.57, -15.47), 180, "Tumawag sa front desk")
+	water("BahaD106", Vector3(8.0, 0.03, -17.7), Vector2(5.2, 5.0))
+	group("MyID", R, Vector3(6.075, 1.02, -15.9))
+	box("Tali1", Vector3(0.004, 0.1, -0.018), Vector3(0.003, 0.24, 0.012), "navy_fabric", 0, 0.0, false).rotation_degrees.x = 7
+	box("Tali2", Vector3(0.004, 0.1, 0.018), Vector3(0.003, 0.24, 0.012), "navy_fabric", 0, 0.0, false).rotation_degrees.x = -7
+	box("Card", Vector3(0.006, -0.06, 0), Vector3(0.004, 0.092, 0.06), "plastic_white", 0, 0.001, false)
+	box("Guhit", Vector3(0.0085, -0.034, 0), Vector3(0.001, 0.02, 0.06), "navy_fabric", 0, 0.0, false)
+	box("Litrato", Vector3(0.0085, -0.066, -0.013), Vector3(0.001, 0.03, 0.024), "grey_metal", 0, 0.0, false)
+	at.visible = false
+	at = R
+	use("my_id", "Kunin ang ID", Vector3(6.1, 1.02, -15.9), Vector3(0.16, 0.4, 0.3), false)
+	group("RoomBreaker", R, Vector3(5.41, 1.5, -18.5), 90)
+	box("Kahon", Vector3(0, 0, 0.03), Vector3(0.24, 0.32, 0.06), "grey_metal", 0, 0.006, false)
+	box("Lever", Vector3(0, 0.04, 0.075), Vector3(0.05, 0.11, 0.03), "red", 0, 0.006, false)
+	label("BreakerText", Vector3(0, -0.1, 0.0615), "D106", 0.04, Color(0.95, 0.85, 0.3), Vector3.ZERO, "inter-semibold")
+	use("room_breaker", "Hawakan ang E para patayin ang kuryente", Vector3(0, 0, 0.08), Vector3(0.4, 0.46, 0.2), false, 1.8)
+	at = R
 	fixture("KisameD106", "sira", Vector3(8.0, 2.58, -17.6))
 	cyl("Base", Vector3.ZERO, 0.17, 0.03, "brass")
 	cyl("GlowDome", Vector3(0, -0.03, 0), 0.14, 0.04, "shade", Vector3.ZERO, 0.16)
@@ -966,6 +1001,23 @@ func lift(n: int, pos: Vector3) -> void:
 	omni(Vector3(0, -0.14, 0), Color(1.0, 0.9, 0.76), 1.15, 3.2, true, 0.2)
 	at = back
 
+## Teleponong puwedeng gamitin. Nakapatay ang `id` hangga't hindi ito binubuksan ng night3.gd.
+func phone(n: String, id: String, pos: Vector3, roty: float, prompt := "Sagutin ang telepono") -> void:
+	model(n, "telepono", pos, roty)
+	use(id, prompt, pos + Vector3(0, 0.08, 0), Vector3(0.32, 0.24, 0.34), false)
+
+func water(n: String, pos: Vector3, size: Vector2) -> void:
+	var pl := PlaneMesh.new()
+	pl.size = size
+	var i := MeshInstance3D.new()
+	i.mesh = pl
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/tubig.gdshader")
+	i.material_override = sm
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	put(i, n, pos)
+	i.visible = false
+
 # ---------------------------------------------------------------- PASKO (Gabi 2)
 func parol(n: String, zone: String, pos: Vector3, roty: float, size := 1.0, light := 0.8) -> void:
 	var back := at
@@ -1071,7 +1123,8 @@ func second_floor() -> void:
 	box("Mesita", Vector3(F2 - 2.6, 0.78, z1 - 0.18), Vector3(0.8, 0.03, 0.28), "blackmarble", 0, 0.008)
 	for s in [-0.34, 0.34]:
 		box("MesitaPaa", Vector3(F2 - 2.6 + s, 0.38, z1 - 0.18), Vector3(0.02, 0.77, 0.2), "brass", 0, 0.004, false)
-	model("MesitaVase", "GlassVaseFlowers", Vector3(F2 - 2.6, 0.795, z1 - 0.18), 30)
+	model("MesitaVase", "GlassVaseFlowers", Vector3(F2 - 2.4, 0.795, z1 - 0.18), 30)
+	phone("Telepono2F", "phone_2f", Vector3(F2 - 2.84, 0.795, z1 - 0.18), 180)
 	cart(Vector3(F2 + 3.9, 0, z1 - 0.36))
 	at = H
 	renovation(xw, z0, z1, h)
@@ -1227,6 +1280,9 @@ func d205() -> void:
 	box("Takip", Vector3(0, 0.115, -0.058), Vector3(0.16, 0.1, 0.012), "walnut_dark", 2, 0.004, false).rotation_degrees.x = -14
 	cyl("Silindro", Vector3(0, 0.074, 0.005), 0.016, 0.1, "brass", Vector3(0, 0, 90))
 	at = R
+	# Gabi 3: may telepono na rito
+	phone("Telepono205", "phone_205", Vector3(dx + 0.54, 0.77, 0.45), -14)
+	(R.get_node("Telepono205") as Node3D).visible = false
 	# mga gamit na tinakpan ng tela
 	for k in [[Vector3(x0 + 0.75, 0.42, 1.2), Vector3(1.0, 0.84, 1.3)], [Vector3(x1 - 0.65, 0.3, 1.0), Vector3(0.9, 0.6, 1.5)]]:
 		box("Tinakpan", k[0], k[1], "linen", 0, 0.09)
