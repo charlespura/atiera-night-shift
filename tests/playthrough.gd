@@ -13,6 +13,7 @@ var t := 0.0
 var last_sub := ""
 var only: PackedStringArray = []
 var seen_text := {}
+var night_no := 1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -22,6 +23,8 @@ func _ready() -> void:
 		if a.begins_with("--lang="):
 			Settings.language = a.trim_prefix("--lang=")
 			TranslationServer.set_locale(Settings.language)
+		if a.begins_with("--night="):
+			night_no = int(a.trim_prefix("--night="))
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=").split(",")
 		if a.begins_with("--quality="):
@@ -33,7 +36,10 @@ func _ready() -> void:
 	hud = main.hud
 	if shots != "":
 		RenderingServer.render_loop_enabled = false
-	play()
+	if night_no == 2:
+		play2()
+	else:
+		play()
 
 ## Kinokolekta ang lahat ng tekstong lumabas sa screen para malaman kung may kulang na salin.
 func _collect(root_: Node) -> void:
@@ -165,7 +171,7 @@ func key(k: Key) -> void:
 func play() -> void:
 	await wait(2.6)
 	await shot("00_title", 16)
-	hud.start_pressed.emit()
+	hud.start_pressed.emit(1)
 	await until(func() -> bool: return n.scene_name == "clock_in", "simula")
 	await wait(3.6)
 	log_("nagsimula ang shift")
@@ -176,10 +182,10 @@ func play() -> void:
 	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system")
 	await shot("02_clockin", 6)
 	await click(Vector2(640, 584))
-	if not await until(func() -> bool: return n.flags.has("clocked_in"), "clock in", 5): return done()
+	if not await until(func() -> bool: return n.flags.has("clocked_in"), "clock in", 5): return await done()
 	await wait(0.3)
 	await click(Vector2(740, 576))
-	if not await until(func() -> bool: return n.flags.has("open_D106"), "buksan ang D106 card", 5): return done()
+	if not await until(func() -> bool: return n.flags.has("open_D106"), "buksan ang D106 card", 5): return await done()
 	await wait(0.3)
 	await shot("03_rooms", 6)
 	await key(KEY_ESCAPE)
@@ -301,7 +307,7 @@ func play() -> void:
 	await wait(0.4)
 	await shot("20_checkout", 6)
 	await click(Vector2(1088, 603))
-	if not await until(func() -> bool: return n.flags.has("check_out"), "check out", 5): return done()
+	if not await until(func() -> bool: return n.flags.has("check_out"), "check out", 5): return await done()
 	await until(func() -> bool: return hud.overlay == "", "isinara ang system", 10)
 	await wait(1.0)
 	await shot("21_counter")
@@ -316,6 +322,247 @@ func play() -> void:
 	await until(func() -> bool: return hud._card != null, "ending", 25)
 	await wait(2.6)
 	await shot("24_end", 6)
+	done()
+
+# ---------------------------------------------------------------- IKALAWANG GABI
+func ride(to: int) -> void:
+	await until(func() -> bool: return n.lift(3 - to).is_open, "bumukas ang elevator", 12)
+	await wait(1.2)
+	var x: float = n.lift(3 - to).global_position.x
+	await walk([Vector2(x - 1.2, 5.95), Vector2(x + 0.85, 6.1)])
+
+## Naglalakad nang tahimik at humihinto kapag malapit siya.
+func sneak(pts: Array) -> void:
+	p.auto_quiet = true
+	for q: Vector2 in pts:
+		var goal := Vector3(q.x, 0, q.y)
+		var t0 := t
+		while true:
+			var d := goal - p.global_position
+			d.y = 0
+			if d.length() < 0.16 or n.flags.has("caught"):
+				break
+			if t - t0 > 70.0:
+				fail("naipit (tahimik) papunta sa %s" % q)
+				break
+			var gap: float = main.auditor.global_position.distance_to(p.global_position)
+			p.auto_dir = Vector3.ZERO if gap < 2.4 else d.normalized()
+			p.face(p.global_position + d.normalized() * 3.0 + Vector3.UP * 1.5)
+			await get_tree().physics_frame
+	p.auto_dir = Vector3.ZERO
+	p.auto_quiet = false
+
+func play2() -> void:
+	await wait(2.6)
+	hud.start_pressed.emit(2)
+	await until(func() -> bool: return main.night.scene_name == "arrive", "simula")
+	n = main.night
+	var aud: Auditor = main.auditor
+	await wait(3.6)
+	log_("nagsimula ang ikalawang gabi")
+	await walk([Vector2(2.3, 5.0), Vector2(2.4, 1.0)])
+	await use("parol_switch")
+	await wait(1.2)
+	p.face(Vector3(0.6, 1.9, 8))
+	await wait(0.2)
+	await shot("30_pasko")
+	await walk([Vector2(1.9, 1.0), Vector2(-2.2, 1.05)])
+	await use("terminal")
+	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system")
+	await click(Vector2(640, 584))
+	if not await until(func() -> bool: return n.flags.has("clocked_in"), "clock in", 5): return await done()
+	await wait(0.4)
+	await shot("31_guest_d106", 6)
+	await key(KEY_ESCAPE)
+	await until(func() -> bool: return hud.overlay == "", "isara ang system", 5)
+	await walk([Vector2(-2.9, 1.1)])
+	await use("note")
+	await shot("32_note2", 8)
+	await key(KEY_E)
+	await until(func() -> bool: return n.scene_name == "headcount", "headcount", 5)
+	await walk([Vector2(-2.2, 1.05)])
+	await use("terminal")
+	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system")
+	await click(Vector2(414, 203))
+	if not await until(func() -> bool: return n.flags.has("floor_2"), "Floor 2 tab", 5): return await done()
+	await wait(0.4)
+	await shot("33_floor2", 6)
+	await until(func() -> bool: return hud.subtitle() != "", "sabi tungkol sa bilang", 5)
+	await key(KEY_ESCAPE)
+	await until(func() -> bool: return n.flags.has("cctv_ready"), "CCTV", 12)
+	await walk([Vector2(-5.05, 1.05)])
+	await use("door_Security")
+	await wait(1.3)
+	await walk([Vector2(-5.05, -0.9), Vector2(-3.55, -2.5)])
+	await use("cctv")
+	await until(func() -> bool: return hud.overlay == "cctv", "bukas ang CCTV", 5)
+	await key(KEY_5)
+	await wait(1.4)
+	if n.cctv.osds[4].boxes().size() != 1:
+		fail("CAM 5 dapat may 1 tao, nakita: %d" % n.cctv.osds[4].boxes().size())
+	await shot("34_cam5", 10)
+	await until(func() -> bool: return not aud.visible, "nawala siya sa CAM 5", 20)
+	await wait(1.8)
+	await key(KEY_6)
+	await until(func() -> bool: return n.wala.visible and n.wala.global_position.x < 62.5, "may binibilang ang CAM 6", 20)
+	if n.cctv.osds[5].boxes().size() != 1:
+		fail("CAM 6 dapat may 1 kahon, nakita: %d" % n.cctv.osds[5].boxes().size())
+	await shot("35_cam6", 10)
+	await until(func() -> bool: return n.lift_ok, "puwede nang umakyat", 25)
+	await key(KEY_ESCAPE)
+	await wait(0.5)
+	await walk([Vector2(-5.05, -0.9), Vector2(-5.05, 3.4), Vector2(1.9, 3.4), Vector2(4.9, 4.7)])
+	await use("elev_call1")
+	await ride(2)
+	p.face(Vector3(7.95, 1.5, 5.95))
+	await wait(0.3)
+	await shot("36_mirror", 10)
+	await use("elev_go1")
+	if not await until(func() -> bool: return n.flags.has("at_2"), "nakarating sa 2nd floor", 20): return await done()
+	await until(func() -> bool: return n.scene_name == "rounds", "rounds", 5)
+	p.face(Vector3(56, 1.3, 5.95))
+	await wait(0.3)
+	await shot("37_floor2")
+	await walk([Vector2(65.0, 5.95), Vector2(63.8, 5.75)])
+	await use("towels")
+	await walk([Vector2(58.0, 5.8), Vector2(56.0, 5.75)])
+	await use("door_D203")
+	await until(func() -> bool: return n.flags.has("done_D203"), "D203", 40)
+	await walk([Vector2(58.8, 6.1)])
+	await use("door_D202")
+	await until(func() -> bool: return n.flags.has("done_D202"), "D202", 30)
+	await walk([Vector2(56.0, 5.95), Vector2(53.0, 6.1)])
+	await use("door_D204")
+	await until(func() -> bool: return n.scene_name == "the_clock", "the_clock", 40)
+	await wait(0.3)
+	p.face(Vector3(47, 1.3, 5.7))
+	await wait(0.5)
+	await shot("38_far_end")
+	await until(func() -> bool: return not aud.visible, "nawala siya", 15)
+	await until(func() -> bool: return n.hotel.item("timecard").enabled, "time card", 10)
+	await walk([Vector2(50, 5.95), Vector2(47.4, 6.2)])
+	p.face(Vector3(46.0, 1.45, 5.8))
+	await wait(0.2)
+	await shot("39_punch_clock")
+	await use("timecard")
+	await shot("40_timecard", 8)
+	await key(KEY_E)
+	await until(func() -> bool: return n.flags.has("music"), "music box", 15)
+	await wait(1.6)
+	await walk([Vector2(49.5, 5.75)])
+	await use("door_D205")
+	await wait(2.3)
+	await walk([Vector2(49.5, 4.2), Vector2(49.6, 1.45)])
+	p.face(Vector3(49.6, 0.9, 0.3))
+	await wait(0.2)
+	await shot("41_d205")
+	await use("nightlog")
+	await shot("42_log", 8)
+	await key(KEY_E)
+	await wait(3.6)
+	p.face(Vector3(49.5, 1.45, 5.3))
+	await until(func() -> bool: return aud.global_position.x < 49.7 and aud.visible, "nasa pintuan siya", 12)
+	await wait(1.8)
+	await shot("43_doorway")
+	if not await until(func() -> bool: return n.scene_name == "listen", "listen", 25): return await done()
+	await wait(1.4)
+	# unang subok: tumakbo para marinig niya
+	p.toggle_torch()
+	await walk([Vector2(49.5, 4.2), Vector2(49.5, 5.7)])
+	p.face(Vector3(58, 1.4, 5.95))
+	await wait(3.0)
+	await shot("44_he_walks")
+	await walk([Vector2(47.5, 5.6)], true)
+	var t1 := t
+	while not n.flags.has("caught") and t - t1 < 30.0:
+		p.auto_dir = Vector3(1 if int(t * 1.5) % 2 else -1, 0, 0)
+		p.auto_run = true
+		await get_tree().physics_frame
+	p.auto_dir = Vector3.ZERO
+	p.auto_run = false
+	if not n.flags.has("caught"):
+		fail("hindi niya narinig ang pagtakbo")
+	await wait(0.4)
+	await shot("45_heard")
+	await until(func() -> bool: return not n.flags.has("caught") and p.can_move, "checkpoint", 15)
+	log_("nahuli; susubukan ulit nang tahimik")
+	p.torch.visible = true
+	await wait(0.6)
+	# tumayo lang sa gilid habang dumadaan siya
+	await sneak([Vector2(49.5, 4.2), Vector2(49.5, 5.3)])
+	var near := 99.0
+	t1 = t
+	while t - t1 < 26.0:
+		near = minf(near, aud.global_position.distance_to(p.global_position))
+		await get_tree().physics_frame
+	log_("pinakamalapit niyang daan habang nakatayo: %.2f m" % near)
+	if n.flags.has("caught"):
+		fail("nahuli kahit nakatayo lang nang tahimik")
+	await sneak([Vector2(47.62, 5.5)])
+	t1 = t
+	var tries := 0
+	while not n.flags.has("wound") and t - t1 < 260.0 and not n.flags.has("caught"):
+		var gap: float = aud.global_position.distance_to(p.global_position)
+		var safe: bool = gap > 7.8
+		if safe:
+			p.face(n.hotel.item("punch").global_position)
+			await wait(0.2)
+			p.auto_use = true
+			tries += 1
+			while not n.flags.has("wound") and aud.mode != Auditor.Mode.PUMUPUNTA and not (aud.global_position.distance_to(p.global_position) < 7.6 and aud._dir < 0.0):
+				await get_tree().physics_frame
+			p.auto_use = false
+			if n.flags.has("wound"):
+				break
+			await sneak([Vector2(47.0, 6.76)])
+			await wait(1.0)
+			if tries == 1:
+				await shot("46_waiting")
+		else:
+			await get_tree().physics_frame
+			if p.global_position.z > 6.2 and gap > 5.0:
+				await sneak([Vector2(47.62, 5.5)])
+	log_("naikot ang orasan sa %d subok, %.0f segundo" % [tries, t - t1])
+	if not await until(func() -> bool: return n.scene_name == "let_him_go", "naikot ang orasan", 5): return await done()
+	await wait(3.0)
+	await shot("47_face_to_face")
+	await until(func() -> bool: return n.flags.has("my_card"), "nakauwi na siya", 70)
+	p.torch.visible = false
+	await wait(4.0)
+	await walk([Vector2(52, 5.95), Vector2(63.8, 5.6), Vector2(65.0, 5.2)])
+	await use("elev_call2")
+	await ride(1)
+	await use("elev_go2")
+	await wait(0.4)
+	if n._riding:
+		fail("umandar ang elevator kahit hindi pa nababasa ang time card")
+	await use("my_card")
+	await shot("48_my_card", 8)
+	await key(KEY_E)
+	await wait(0.4)
+	await use("elev_go2")
+	await until(func() -> bool: return main.babae.visible, "sa salamin", 15)
+	await wait(2.2)
+	if (main.babae.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).layers != 1 << 10:
+		fail("dapat sa salamin lang siya makikita")
+	await shot("49_in_the_mirror", 10)
+	if not await until(func() -> bool: return n.scene_name == "audit", "pababa", 20): return await done()
+	await wait(1.2)
+	await walk([Vector2(4.9, 4.4), Vector2(1.9, 3.4), Vector2(1.9, 1.0), Vector2(-2.2, 1.05)])
+	await use("terminal")
+	await until(func() -> bool: return hud.overlay == "pms", "bukas ang system", 5)
+	await shot("50_audit", 6)
+	await click(Vector2(420, 556))
+	if not await until(func() -> bool: return n.flags.has("audit"), "isumite ang audit", 5): return await done()
+	await wait(2.6)
+	await shot("51_audit_done", 6)
+	await until(func() -> bool: return n.hotel.item("phone").enabled, "tumunog ang telepono", 20)
+	await wait(0.5)
+	await walk([Vector2(-1.35, 1.1)])
+	await use("phone")
+	await until(func() -> bool: return hud._card != null, "ending", 25)
+	await wait(2.6)
+	await shot("52_end", 6)
 	done()
 
 func done() -> void:

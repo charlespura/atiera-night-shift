@@ -82,4 +82,30 @@ for _ in range(16):
     k = rng.uniform(.3, s - 1.2); f0 = rng.uniform(2600, 4200)
     for j in range(rng.integers(2, 6)): a = int((k + j * .13) * SR); m = int(.09 * SR); q = np.arange(m) / SR; mo[a:a + m] += np.sin(2 * np.pi * (f0 * q + rng.uniform(-6000, 6000) * q ** 2)) * np.sin(np.pi * q / .09) ** 2 * rng.uniform(.2, .6)
 save("morning", verb(mo, 1.5, .3), .4)
+
+# ================= GABI 2 =================
+for i in range(4):   # matigas na sapatos sa kahoy
+    n = int(.3 * SR); k = np.zeros(n)
+    for d, g in ((0, 1), (.075 + .008 * i, .45)):
+        s = int(d * SR); m = n - s; k[s:] += g * (filt(wn(m / SR + .001)[:m], 600, 2600) * env(m, .001, .011) + 1.3 * np.sin(2 * np.pi * (96 + 7 * i) * np.arange(m) / SR) * env(m, .002, .04))
+    save(f"step_shoe{i + 1}", verb(k, 1.1, .3), .7)
+t = t_(1.6); save("elev_ding", verb(np.sin(2 * np.pi * 1318 * t) * np.exp(-t * 3.2) + .4 * np.sin(2 * np.pi * 2637 * t) * np.exp(-t * 5), 1.2, .25), .45)
+t = t_(1.3); sl = filt(wn(1.3), 120, 1500) * np.sin(np.pi * t / 1.3) ** .5 * .5; n = int(.25 * SR); sl[-n:] += (np.sin(2 * np.pi * 85 * t_(.25)) * env(n, .001, .05))[:n]; save("elev_door", verb(sl, .8, .2), .6)
+s = 7; t = t_(s); save("elev_hum", loop((np.sin(2 * np.pi * 49 * t) + .5 * np.sin(2 * np.pi * 98 * t + .4) + .2 * np.sin(2 * np.pi * 147 * t)) * (1 + .15 * np.sin(2 * np.pi * 2 * t / 6)) * .5 + filt(wn(s), 80, 600) * .25, 1), .5)
+def tick(f, d=.012): n = int(.05 * SR); return filt(wn(.05), f, f * 2.4) * env(n, .0004, d)
+w = np.zeros(int(1.0 * SR))
+for s in np.arange(0, .96, .12): k = int(s * SR); q = tick(1500 + 500 * (int(s * 100) % 2)); w[k:k + len(q)] += q[:len(w) - k]
+save("wind", verb(w, .5, .18), .7)
+n = int(.5 * SR); st = 1.4 * np.sin(2 * np.pi * 92 * t_(.5)) * env(n, .001, .06) + filt(wn(.5), 500, 4500) * env(n, .001, .018); st[int(.09 * SR):] += .5 * filt(wn(.41), 1800, 6000)[:n - int(.09 * SR)] * env(n - int(.09 * SR), .001, .012)
+save("punch", verb(st, 1.4, .35), .95)
+# kahong-musika: "Stille Nacht" (Franz Gruber, 1818, public domain), bahagyang wala sa tono
+song = [(67, 1.5), (69, .5), (67, 1), (64, 3), (67, 1.5), (69, .5), (67, 1), (64, 3), (74, 2), (74, 1), (71, 3), (72, 2), (72, 1), (67, 3), (69, 2), (69, 1), (72, 1.5), (71, .5), (69, 1), (67, 1.5), (69, .5), (67, 1), (64, 3)]
+beat = .62; T = sum(b for _, b in song) * beat + 2; mb = np.zeros(int(T * SR)); at_ = 0.
+for m, b in song:
+    f = 440 * 2 ** ((m + 12 - 69) / 12) * (1 + rng.normal(0, .0035)); t = t_(2.2); nt = (np.sin(2 * np.pi * f * t) + .35 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 6) + .12 * np.sin(2 * np.pi * f * 5.4 * t) * np.exp(-t * 14)) * np.exp(-t * 2.4)
+    k = int((at_ + rng.uniform(0, .03)) * SR); m_ = min(len(nt), len(mb) - k); mb[k:k + m_] += nt[:m_]; at_ += b * beat
+save("music_box", verb(mb, 1.6, .3)[:len(mb)], .5)
+n = 5; t = t_(n); br_ = sum(filt(wn(n), f, f * 1.5) * a for f, a in ((260, 1), (520, .7), (1100, .25))) * np.maximum(0, np.sin(2 * np.pi * t / 2.5)) ** 1.6; save("breath", loop(br_, .4), .5)
+mu = np.zeros(int(2.4 * SR)); t = t_(2.4); f = 96 + 9 * np.sin(2 * np.pi * 1.3 * t) + 5 * np.interp(t, np.linspace(0, 2.4, 26), rng.normal(0, 1, 26)); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+am = np.interp(t, np.linspace(0, 2.4, 22), np.r_[0, rng.uniform(.1, 1, 20), 0]); save("murmur", verb((filt(saw, 260, 900) + .5 * filt(saw, 1100, 2200)) * am, 1.6, .5), .55)
 print(len(os.listdir(OUT)), "tunog")

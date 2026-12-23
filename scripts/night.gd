@@ -10,7 +10,7 @@ const DESK := Vector3(-2.0, 0, 1.0)
 var hotel: Hotel
 var player: Player
 var babae: Babae
-var bantay: Node3D
+var bantay: Tao
 var hud: HUD
 var cctv: CCTVSystem
 var world_env: WorldEnvironment
@@ -52,8 +52,9 @@ func set_clock(h: int, m: int) -> void:
 func setup() -> void:
 	for i: Interactable in get_tree().get_nodes_in_group("interactable"):
 		i.used.connect(_on_used)
-	player.target_changed.connect(hud.show_prompt)
-	player.step.connect(func(s: String) -> void: Sfx.play("step_%s%d" % [s, randi_range(1, 4)], -13.0 if s == "marble" else -9.0, randf_range(0.92, 1.08)))
+	if not player.target_changed.is_connected(hud.show_prompt):
+		player.target_changed.connect(hud.show_prompt)
+	player.step.connect(func(s: String) -> void: Sfx.play("step_%s%d" % [s, randi_range(1, 4)], (-13.0 if s == "marble" else -9.0) - (9.0 if player.noise < 0.4 else 0.0), randf_range(0.92, 1.08)))
 	babae.caught.connect(func() -> void: flag("caught"))
 	hud.pms.clock_in_pressed.connect(func() -> void: flag("clocked_in"))
 	hud.pms.clock_out_pressed.connect(func() -> void: flag("clock_out"))
@@ -79,6 +80,7 @@ func normal_lights() -> void:
 		hotel.lights(z, 1.0)
 	hotel.lights("emergency", 0.0)
 	hotel.lights("sira", 0.0)
+	hotel.lights("elev", 1.0)
 	hotel.probes(1.0)
 	Settings.ambient = 1.0
 
@@ -112,12 +114,17 @@ func ring(on: bool) -> void:
 		Sfx.at(hotel.part("Telepono"), "phone_ring", 2.0)
 		await wait(3.6)
 
+## Ang humahabol sa player ngayon, kung mayroon. Dito nakabase ang tibok ng puso at takot sa screen.
+func threat() -> Node3D:
+	return babae if babae.mode == Babae.Mode.SUMUSUNOD else null
+
 # ---------------------------------------------------------------- bawat frame
 func _process(dt: float) -> void:
 	if player == null:
 		return
 	bantay.global_position = player.global_position
 	bantay.rotation.y = player.rotation.y + PI
+	bantay.animate(dt)
 	cctv.clock_text = time_text()
 	cctv.active = hud.overlay == "cctv" or (player.global_position.z < 1.0 and player.global_position.x < -1.0)
 	hud.show_hold(player.hold / player.target.hold_time if player.target and player.target.hold_time > 0.0 else 0.0)
@@ -128,8 +135,9 @@ func _process(dt: float) -> void:
 		_drip_t = randf_range(0.9, 2.3)
 		Sfx.at(hotel.part("DripPoint"), "drip%d" % randi_range(1, 3), -7.0)
 	var near := 0.0
-	if babae.mode == Babae.Mode.SUMUSUNOD:
-		near = clampf(1.0 - (babae.global_position.distance_to(player.global_position) - 1.0) / 11.0, 0.0, 1.0)
+	var him := threat()
+	if him:
+		near = clampf(1.0 - (him.global_position.distance_to(player.global_position) - 1.0) / 11.0, 0.0, 1.0)
 		_hb -= dt
 		if _hb < 0.0:
 			_hb = lerpf(1.25, 0.55, near)
@@ -190,6 +198,8 @@ func _on_used(i: Interactable) -> void:
 			Sfx.at(i, "card_ok", -4.0, 1.7)
 		"entrance":
 			hud.say("Malakas pa ang ulan. At hindi ko puwedeng iwan ang front desk.")
+		"elev_call1":
+			hud.say("Wala akong gagawin sa taas ngayong gabi.")
 		"fire_exit":
 			Sfx.at(i, "door_locked")
 			hud.say("Ayaw bumukas.")

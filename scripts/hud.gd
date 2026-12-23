@@ -2,7 +2,7 @@ class_name HUD
 extends CanvasLayer
 ## Lahat ng nakikita sa ibabaw ng laro: subtitle, gagawin, papel, monitor, CCTV, title at pause.
 
-signal start_pressed
+signal start_pressed(night: int)
 signal note_closed
 signal overlay_closed
 signal cam_changed(i: int)
@@ -42,6 +42,7 @@ var _card: Control
 var _settings_box: Control
 var _lang_buttons := {}
 var _lang_pick: OptionButton
+var _cam_hint: Label
 var _hints := {}             # label -> [unlapi, teksto] para sa mga may kasamang key
 
 func _ready() -> void:
@@ -56,6 +57,8 @@ func _ready() -> void:
 	lens = ShaderMaterial.new()
 	lens.shader = load("res://shaders/lens.gdshader")
 	fx.material = lens
+	lens.set_shader_parameter("brightness", Settings.brightness)
+	lens.set_shader_parameter("fear", 0.0)
 	fx_layer.add_child(fx)
 	_root = _full(Control.new())
 	add_child(_root)
@@ -275,6 +278,7 @@ func _build_cctv() -> void:
 	_cctv_box.add_child(_full(_cctv_feed))
 	var h := _label("1  2  3  4   " + tr("Palitan ang camera"), 18, Color(1, 1, 1, 0.75), _bold)
 	_hints[h] = ["1  2  3  4   ", "Palitan ang camera"]
+	_cam_hint = h
 	h.add_theme_constant_override("outline_size", 6)
 	h.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -289,6 +293,11 @@ func open_overlay(which: String) -> void:
 	if which == "pms":
 		pms_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	else:
+		var keys := ""
+		for i in cctv.views.size():
+			keys += "%d  " % (i + 1)
+		_hints[_cam_hint] = [keys + " ", "Palitan ang camera"]
+		_refresh_language()
 		show_cam(0)
 	mouse(true)
 
@@ -318,7 +327,7 @@ func _input(e: InputEvent) -> void:
 	if not (e is InputEventKey and e.pressed and not e.echo) or in_title:
 		return
 	var k: int = e.physical_keycode
-	if overlay == "cctv" and k >= KEY_1 and k <= KEY_4:
+	if overlay == "cctv" and k >= KEY_1 and k < KEY_1 + cctv.views.size():
 		show_cam(k - KEY_1)
 	elif _note.visible and k in [KEY_E, KEY_ESCAPE, KEY_SPACE]:
 		get_viewport().set_input_as_handled()
@@ -346,7 +355,15 @@ func _build_title() -> void:
 	_place(_label("ATIÉRA", 104, GOLD, _serif), 0, 0.5, Rect2(84, -214, 700, 120), _title)
 	_place(_label("NIGHT SHIFT", 38, Color(0.9, 0.88, 0.84), _serif), 0, 0.5, Rect2(90, -98, 700, 50), _title)
 	var y := 4.0
-	for b in [["Simulan ang shift", func() -> void: start_pressed.emit()], ["Settings", func() -> void: _settings_box.visible = true], ["Lumabas", func() -> void: get_tree().quit()]]:
+	var done := Progress.finished()
+	var menu := []
+	if done == 0:
+		menu.append(["Simulan ang shift", func() -> void: start_pressed.emit(1)])
+	elif done < Progress.NIGHTS:
+		menu.append([["", "Ituloy sa ikalawang gabi"][done], func() -> void: start_pressed.emit(done + 1)])
+	for i in done:
+		menu.append([["Ulitin ang unang gabi", "Ulitin ang ikalawang gabi"][i], func() -> void: start_pressed.emit(i + 1)])
+	for b in menu + [["Settings", func() -> void: _settings_box.visible = true], ["Lumabas", func() -> void: get_tree().quit()]]:
 		_place(_btn(b[0], b[1]), 0, 0.5, Rect2(90, y, 340, 44), _title)
 		y += 50
 	# pagpili ng wika, nasa title mismo para madaling makita
@@ -400,7 +417,7 @@ func _build_pause() -> void:
 	s.set_border_width_all(1)
 	s.set_corner_radius_all(8)
 	p.add_theme_stylebox_override("panel", s)
-	_place(p, 0.5, 0.5, Rect2(-260, -220, 520, 440), _settings_box)
+	_place(p, 0.5, 0.5, Rect2(-260, -250, 520, 500), _settings_box)
 	var add := func(row: int, n: String, c: Control) -> void:
 		var l := _label(n, 19, Color.WHITE, _reg)
 		l.position = Vector2(36, 34 + row * 58)
@@ -423,7 +440,7 @@ func _build_pause() -> void:
 	_lang_pick.item_selected.connect(func(i: int) -> void: Settings.set_language(Settings.LANGS.keys()[i]))
 	add.call(0, "Wika", _lang_pick)
 	_refresh_language()
-	for d in [[2, "Mouse sensitivity", "sensitivity", 0.2, 3.0], [3, "Volume", "volume", 0.0, 1.0]]:
+	for d in [[2, "Mouse sensitivity", "sensitivity", 0.2, 3.0], [3, "Volume", "volume", 0.0, 1.0], [4, "Liwanag", "brightness", 0.7, 1.6]]:
 		var sl := HSlider.new()
 		sl.min_value = d[3]
 		sl.max_value = d[4]
@@ -431,6 +448,7 @@ func _build_pause() -> void:
 		sl.value = Settings.get(d[2])
 		sl.value_changed.connect(func(v: float) -> void:
 			Settings.set(d[2], v)
+			lens.set_shader_parameter("brightness", Settings.brightness)
 			AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Settings.volume, 0.0001))))
 		add.call(d[0], d[1], sl)
 	var fs := CheckButton.new()
@@ -438,11 +456,11 @@ func _build_pause() -> void:
 	fs.toggled.connect(func(on: bool) -> void:
 		Settings.fullscreen = on
 		Settings.apply())
-	add.call(4, "Fullscreen", fs)
+	add.call(5, "Fullscreen", fs)
 	var ok := _btn("Isara", func() -> void:
 		Settings.save()
 		_settings_box.visible = false)
-	ok.position = Vector2(36, 372)
+	ok.position = Vector2(36, 430)
 	p.add_child(ok)
 	_settings_box.visible = false
 

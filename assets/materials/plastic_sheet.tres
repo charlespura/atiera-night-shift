@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/linen_normal.png" id="1_jm1y2"]
+
+[resource]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.62, 0.68, 0.7, 0.3)
+metallic_specular = 0.7
+roughness = 0.28
+normal_enabled = true
+normal_texture = ExtResource("1_jm1y2")
+uv1_scale = Vector3(1.6666666, 1.6666666, 1.6666666)

@@ -7,6 +7,7 @@ var quality := 1  # 0 mababa, 1 katamtaman, 2 mataas
 var sensitivity := 1.0
 var volume := 0.9
 var fullscreen := false
+var brightness := 1.0  # 0.7 madilim, 1.6 maliwanag
 var language := "en"
 ## Liwanag ng paligid; binababa ng night.gd kapag brownout.
 var ambient := 1.0:
@@ -28,6 +29,7 @@ func _ready() -> void:
 		language = str(c.get_value("v", "language", language))
 		if not LANGS.has(language):
 			language = "en"
+		brightness = clampf(float(c.get_value("v", "brightness", brightness)), 0.7, 1.6)
 		fullscreen = bool(c.get_value("v", "fullscreen", fullscreen))
 	TranslationServer.set_locale(language)
 	apply.call_deferred()
@@ -40,7 +42,7 @@ func set_language(l: String) -> void:
 
 func save() -> void:
 	var c := ConfigFile.new()
-	for k in ["quality", "sensitivity", "volume", "fullscreen", "language"]:
+	for k in ["quality", "sensitivity", "volume", "fullscreen", "language", "brightness"]:
 		c.set_value("v", k, get(k))
 	c.save(PATH)
 

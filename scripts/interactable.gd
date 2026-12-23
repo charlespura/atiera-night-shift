@@ -7,6 +7,10 @@ extends Area3D
 @export var enabled := true
 ## Ilang segundong hahawakan ang E (0 = isang pindot lang).
 @export var hold_time := 0.0
+## Totoo kung hindi nababawasan ang nagawa kapag binitawan ang E.
+@export var keep := false
+
+var progress := 0.0
 
 signal used(who: Interactable)
 

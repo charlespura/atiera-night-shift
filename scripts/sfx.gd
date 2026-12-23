@@ -37,6 +37,18 @@ func at(where: Node3D, n: String, db := 0.0, pitch := 1.0) -> AudioStreamPlayer3
 	p.play()
 	return p
 
+## Paulit-ulit na tunog na may pinanggagalingan. Tawagin ang queue_free() para tumigil.
+func at_loop(where: Node3D, n: String, db := 0.0, pitch := 1.0) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = stream(n, true)
+	p.volume_db = db
+	p.pitch_scale = pitch
+	p.unit_size = 4.0
+	p.max_distance = 45.0
+	where.add_child(p)
+	p.play()
+	return p
+
 ## Paulit-ulit na tunog na may dahan-dahang pagpasok at paglabas.
 func loop(n: String, db: float, fade := 2.0) -> void:
 	var p: AudioStreamPlayer = _loops.get(n)
