@@ -1,11 +1,11 @@
 # Builds the phone versions: the Android APK and the Xcode project for iPhone.
-# Runs from the Actions tab, or when a tag like mobile-test-1 is pushed.
+# Runs from the Actions tab, or when a commit on the mobile branch has [build] in its message.
 name: Mobile
 
 on:
   workflow_dispatch:
   push:
-    tags: ["mobile-test-*"]
+    branches: [mobile]
 
 permissions:
   contents: read
@@ -16,6 +16,7 @@ env:
 
 jobs:
   android:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
