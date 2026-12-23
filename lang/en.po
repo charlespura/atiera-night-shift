@@ -726,3 +726,331 @@ msgstr ""
 "IN:   12:00 AM\n"
 "\n"
 "OUT:  ____________"
+
+# Huling gabi: title, system
+msgid "Ituloy sa huling gabi"
+msgstr "Continue to the last night"
+
+msgid "Ulitin ang huling gabi"
+msgstr "Replay the last night"
+
+msgid "Mga wakas na nakita: %d sa 2"
+msgstr "Endings seen: %d of 2"
+
+msgid "Hindi tugma ang audit"
+msgstr "The audit does not match"
+
+msgid "May 1 guest na wala sa listahan. Hindi maisasara ang araw."
+msgstr "There is 1 guest who is not on the list. The day cannot be closed."
+
+msgid "Disyembre 23, 2001"
+msgstr "December 23, 2001"
+
+msgid "Tanggalin sa system"
+msgstr "Remove from the system"
+
+msgid "Hindi na ito mababawi."
+msgstr "This cannot be undone."
+
+msgid "Tugma na ang audit. Naka-clock out ka na. Ingat sa pag-uwi."
+msgstr "The audit matches. You are clocked out. Get home safe."
+
+msgid "Tumawag sa front desk"
+msgstr "Call the front desk"
+
+msgid "Kunin ang ID"
+msgstr "Take the ID"
+
+msgid "Hawakan ang E para patayin ang kuryente"
+msgstr "Hold E to switch off the power"
+
+msgid "Buksan ang pinto"
+msgstr "Open the door"
+
+msgid "Isulat ang endorsement"
+msgstr "Write the endorsement"
+
+msgid "Umuwi"
+msgstr "Go home"
+
+# Huling gabi: mga linya
+msgid "Gumagalaw lang siya kapag tinitingnan ko."
+msgstr "He only moves when I look at him."
+
+msgid "Huwag muna. May kuryente ang tubig."
+msgstr "Not yet. The water is live."
+
+msgid "“Ako na ang bahala rito.”"
+msgstr "“I'll take it from here.”"
+
+msgid "“In use: Charles Pura.” Ako raw ang gumagamit."
+msgstr "“In use: Charles Pura.” It says I'm the one using it."
+
+msgid "Sulat-kamay ko ito. Pero hindi ako ang sumulat."
+msgstr "This is my handwriting. But I didn't write it."
+
+msgid "Hihintayin ko muna siya. Hindi ako lilingon."
+msgstr "I'll wait for her. I won't look back."
+
+msgid "Madilim sa labas. Wala akong makitang kalye."
+msgstr "It's dark out there. I can't see the street."
+
+msgid "Ako lang ang nakikita sa lahat ng camera."
+msgstr "Every camera shows only me."
+
+msgid "Naka-lock. Walang tao sa loob."
+msgstr "Locked. There's no one inside."
+
+msgid "Naka-lock. Mula sa labas."
+msgstr "Locked. From the outside."
+
+msgid "Nasa loob ako ng D106. Hindi ko maalala kung paano ako napunta rito."
+msgstr "I'm inside D106. I don't remember how I got here."
+
+msgid "Lumabas ng kuwarto"
+msgstr "Leave the room"
+
+msgid "“Hello? Naka-lock ako sa D106. At tumutulo ang aircon.”"
+msgstr "“Hello? I'm locked inside D106. And the aircon is dripping.”"
+
+msgid "“Sige po, sir. Pagkatapos ng audit.”"
+msgstr "“Of course, sir. After the audit.”"
+
+msgid "Umaapaw na ang tubig."
+msgstr "The water is overflowing."
+
+msgid "“Sa D106 ulit. Kumakalat na ang tubig sa sahig.”"
+msgstr "“It's D106 again. The water is spreading across the floor.”"
+
+msgid "“Opo. Pagkatapos ng audit.”"
+msgstr "“Yes, sir. After the audit.”"
+
+msgid "Kilala ko ang boses na ’yon. Boses ko."
+msgstr "I know that voice. It's mine."
+
+msgid "Hindi na siya sumasagot."
+msgstr "He isn't picking up anymore."
+
+msgid "Tingnan ang aparador"
+msgstr "Look at the wardrobe"
+
+msgid "Nakaharap siya sa aparador. May nakasabit doon."
+msgstr "She was facing the wardrobe. Something is hanging there."
+
+msgid "Gamitin ang ID sa pinto"
+msgstr "Use the ID on the door"
+
+msgid "Ang ID ko. Night auditor ako rito. Hindi ako guest."
+msgstr "My ID. I'm the night auditor here. I'm not a guest."
+
+msgid "Tumawag ulit"
+msgstr "Call again"
+
+msgid "Pumunta sa front desk"
+msgstr "Go to the front desk"
+
+msgid "Nawala ang pinto ng D106."
+msgstr "The door to D106 is gone."
+
+msgid "May tao na sa front desk. Kamukha ko."
+msgstr "Someone's already at the front desk. He looks like me."
+
+msgid "Sagutin ang telepono sa front desk. Huwag mo siyang titingnan."
+msgstr "Answer the phone at the front desk. Don't look at him."
+
+msgid "“Hello? …May sumagot.”"
+msgstr "“Hello? …Someone picked up.”"
+
+msgid "“Front desk po. Nandito po ako.”"
+msgstr "“Front desk. I'm here.”"
+
+msgid "“Akala ko po wala nang tao diyan.”"
+msgstr "“I thought there was no one there.”"
+
+msgid "Ikapitong tawag. Ito ang una sa mga hindi niya sinagot."
+msgstr "The seventh call. The first one he never answered."
+
+msgid "Sagutin ang ikawalong tawag, sa hallway"
+msgstr "Answer the eighth call, in the hallway"
+
+msgid "“Basa na po ang sahig. Nakasaksak pa ang lampara.”"
+msgstr "“The floor is wet now. The lamp is still plugged in.”"
+
+msgid "“Natatakot po akong bumaba sa kama.”"
+msgstr "“I'm scared to get off the bed.”"
+
+msgid "“Huwag po muna kayong bababa. Pupunta po ako.”"
+msgstr "“Stay where you are. I'm coming.”"
+
+msgid "May tumutunog sa 2nd floor."
+msgstr "Something's ringing on the 2nd floor."
+
+msgid "Sagutin ang ikasiyam na tawag, sa 2nd floor"
+msgstr "Answer the ninth call, on the 2nd floor"
+
+msgid "“Isang gabi lang po dapat ako rito. Na-cancel ang biyahe dahil sa bagyo.”"
+msgstr "“I was only staying one night. The trip was cancelled because of the storm.”"
+
+msgid "“Hinihintay po ako ng anak ko. Magpa-Pasko na.”"
+msgstr "“My daughter is waiting for me. It's almost Christmas.”"
+
+msgid "“Uuwi po kayo. Pangako.”"
+msgstr "“You're going home. I promise.”"
+
+msgid "Sagutin ang ikasampung tawag, sa D205"
+msgstr "Answer the tenth call, in D205"
+
+msgid "“May naglakad po sa labas ng kuwarto ko. Kumatok ako mula sa loob.”"
+msgstr "“Someone walked past my room. I knocked from the inside.”"
+
+msgid "“Lumampas lang po siya.”"
+msgstr "“He just kept walking.”"
+
+msgid "“Kung wala pong pupunta, sabihin n’yo na lang. Para hindi na ako maghintay.”"
+msgstr "“If no one is coming, please just say so. So I can stop waiting.”"
+
+msgid "Bumalik sa front desk bago mag-2:58"
+msgstr "Get back to the front desk before 2:58"
+
+msgid "“Isang click lang. Tugma na ulit ang lahat.”"
+msgstr "“One click. Then everything matches again.”"
+
+msgid "2:58 AM. Ang panlabing-isang tawag."
+msgstr "2:58 AM. The eleventh call."
+
+msgid "“Tanggalin mo siya sa system. Makakauwi ka na.”"
+msgstr "“Take her out of the system. Then you can go home.”"
+
+msgid "“Salamat. Ako na ang bahala rito.”"
+msgstr "“Thank you. I'll take it from here.”"
+
+msgid "Umaga na. Tahimik na ang telepono."
+msgstr "It's morning. The phone is quiet."
+
+msgid "Umuwi na"
+msgstr "Go home"
+
+msgid "“Hello? Sa D106 po ito. Tumutulo po ang aircon.”"
+msgstr "“Hello? This is D106. The aircon is dripping.”"
+
+msgid "Unang wakas: Tugma ang audit"
+msgstr "First ending: The audit matches"
+
+msgid "May isa pang wakas."
+msgstr "There is another ending."
+
+msgid "“…May pupunta po ba?”"
+msgstr "“…Is anyone coming?”"
+
+msgid "“Papunta na po ako.”"
+msgstr "“I'm on my way.”"
+
+msgid "Puntahan siya sa D106. F para sa flashlight."
+msgstr "Go to her in D106. F for flashlight."
+
+msgid "Patayin ang breaker ng D106, sa tabi ng pinto"
+msgstr "Switch off the D106 breaker, beside the door"
+
+msgid "Nasa ibabaw siya ng kama. Nakababad sa tubig ang saksakan ng lampara."
+msgstr "She's standing on the bed. The lamp's plug is sitting in the water."
+
+msgid "“Dumating ka.”"
+msgstr "“You came.”"
+
+msgid "“Pasensya na po. Sobrang tagal bago may dumating.”"
+msgstr "“I'm sorry. It took far too long for someone to come.”"
+
+msgid "“Nakahanda na po ang gamit ko. Matagal na.”"
+msgstr "“I've been packed for a long time.”"
+
+msgid "“Ihahatid ko na po kayo palabas.”"
+msgstr "“Let me walk you out.”"
+
+msgid "Ihatid siya sa pinto ng lobby. Huwag kang lilingon."
+msgstr "Walk her to the lobby door. Don't look back."
+
+msgid "Nasa likod ko siya. Humihinto siya kapag tinitingnan ko."
+msgstr "She's behind me. She stops when I look at her."
+
+msgid "Umaga na."
+msgstr "It's morning."
+
+msgid "“Salamat. Sumagot ka.”"
+msgstr "“Thank you. You answered.”"
+
+msgid "“Uuwi na po ako.”"
+msgstr "“I'm going home now.”"
+
+msgid "“Ingat po kayo, Ms. Elena.”"
+msgstr "“Take care, Ms. Elena.”"
+
+msgid "“Ikaw na ang bahala rito.”"
+msgstr "“You take it from here.”"
+
+msgid "Mag-iwan ng endorsement para kay Mika"
+msgstr "Leave a note for Mika"
+
+msgid "Ikalawang wakas: Umuwi na ang lahat"
+msgstr "Second ending: Everyone went home"
+
+msgid "Salamat sa paglalaro."
+msgstr "Thank you for playing."
+
+# Huling gabi: mga papel
+msgid ""
+"ENDORSEMENT – NIGHT SHIFT\n"
+"\n"
+"Mika,\n"
+"\n"
+"Okay naman lahat. Tugma ang audit.\n"
+"\n"
+"D106, huwag n’yo nang pansinin.\n"
+"\n"
+"Kung tumawag ang D106, HUWAG NA NINYONG SAGUTIN. Sira lang ang linya.\n"
+"\n"
+"– Charles"
+msgstr ""
+"ENDORSEMENT – NIGHT SHIFT\n"
+"\n"
+"Mika,\n"
+"\n"
+"All good here. The audit matches.\n"
+"\n"
+"D106, just ignore it.\n"
+"\n"
+"If D106 calls, DO NOT ANSWER. It's only a bad line.\n"
+"\n"
+"– Charles"
+
+msgid ""
+"ENDORSEMENT – NIGHT SHIFT\n"
+"\n"
+"Mika,\n"
+"\n"
+"Okay na ang lahat.\n"
+"\n"
+"D106, naayos na ang aircon. Puwede na ulit ibenta.\n"
+"\n"
+"Kung may tumawag, kahit anong oras, SAGUTIN N’YO. Tapos puntahan n’yo.\n"
+"\n"
+"Nakauwi na si Ms. Elena.\n"
+"\n"
+"Uuwi na rin ako.\n"
+"\n"
+"– Charles"
+msgstr ""
+"ENDORSEMENT – NIGHT SHIFT\n"
+"\n"
+"Mika,\n"
+"\n"
+"Everything is fine now.\n"
+"\n"
+"D106, the aircon is fixed. We can sell it again.\n"
+"\n"
+"If someone calls, whatever the hour, ANSWER. Then go to them.\n"
+"\n"
+"Ms. Elena has gone home.\n"
+"\n"
+"I'm going home too.\n"
+"\n"
+"– Charles"
