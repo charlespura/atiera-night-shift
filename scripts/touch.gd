@@ -23,6 +23,7 @@ var _finger := {}          # daliri -> "stick", "look", o id ng button
 var _base := Vector2.ZERO
 var _knob := Vector2.ZERO
 var _on := false
+var _drawn := []           # itsura noong huling iguhit
 var _walked := 0.0         # kapag marunong na, inaalis ang paalala
 var _looked := 0.0
 var _font: Font = preload("res://assets/fonts/inter-semibold.woff2")
@@ -102,7 +103,11 @@ func _process(dt: float) -> void:
 	if on:
 		if stick != Vector2.ZERO:
 			_walked += dt
-		queue_redraw()
+		# iguhit lang ulit kapag may nagbago, para hindi masayang ang lakas ng telepono
+		var now := [size, _base, _knob, stick, using, run, quiet, can_look(), can_walk(), player.torch.visible, player.target != null, _walked < 1.2, _looked < 260.0, _finger.size(), Settings.language]
+		if now != _drawn:
+			_drawn = now
+			queue_redraw()
 
 func _hit(p: Vector2) -> String:
 	var best := ""

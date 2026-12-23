@@ -1,4 +1,5 @@
 # Builds the phone versions: the Android APK and the Xcode project for iPhone.
+# The results go to a draft release named phone-test, which only people with access to the repo can see.
 # Runs from the Actions tab, or when a commit on the mobile branch has [build] in its message.
 name: Mobile
 
@@ -8,7 +9,7 @@ on:
     branches: [mobile]
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   GODOT: 4.8-stable
@@ -66,30 +67,57 @@ jobs:
           compression-level: 0
           retention-days: 14
 
+      - name: Put them in the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view phone-test > /dev/null 2>&1 || gh release create phone-test --draft --prerelease --target mobile --title "Phone test build" --notes "Test build for Android and iPhone. Not the final release."
+          gh release upload phone-test build/android/ATIERA_Night_Shift.apk build/ATIERA_Night_Shift_iPhone_Xcode.zip --clobber
+
       - name: Build a copy for the emulator
         run: |
           sed -i 's/^architectures\/arm64-v8a=true/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=false/architectures\/x86_64=true/' export_presets.cfg
           ./packaging/build-mobile.sh emulator
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emulator-apk
+          path: build/emulator/night-shift.apk
+          compression-level: 0
+          retention-days: 3
+
+  emulator:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: emulator-apk
+          path: build/emulator
+      - name: Let the emulator use the processor directly
+        run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-
       - name: Open the game in an Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
           target: google_apis
+          profile: pixel_6
           ram-size: 4096M
-          disk-size: 8G
+          disk-size: 4G
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: ./packaging/try-emulator.sh
-
-      - uses: actions/upload-artifact@v4
+      - name: Save the pictures
         if: always()
-        with:
-          name: emulator
-          path: build/emulator
-          retention-days: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd build && zip -qr emulator.zip emulator)
+          gh release upload phone-test build/emulator.zip --clobber
 
   iphone:
     needs: android
@@ -123,9 +151,10 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/build/simulator"
           (xcrun simctl launch --console-pty "$id" com.charlespura.atieranightshift > "$GITHUB_WORKSPACE/build/simulator/log.txt" 2>&1 &)
           for i in 1 2 3; do sleep 25; xcrun simctl io "$id" screenshot "$GITHUB_WORKSPACE/build/simulator/$i.png"; done
-      - uses: actions/upload-artifact@v4
+      - name: Save the pictures
         if: always()
-        with:
-          name: simulator
-          path: build/simulator
-          retention-days: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/simulator && (cd build && zip -qr simulator.zip simulator)
+          gh release upload phone-test build/simulator.zip --clobber
