@@ -573,11 +573,11 @@ func check_out() -> void:
 ## Pinapapasok ang liwanag ng umaga sa lobby.
 func dawn() -> void:
 	normal_lights()
-	hotel.lights("lobby", 0.22)
+	hotel.lights("lobby", 0.35)
 	hotel.lights("exit", 1.0)
 	var sun: DirectionalLight3D = hotel.part("Araw")
 	sun.visible = true
-	sun.light_energy = 5.0
+	sun.light_energy = 7.0
 	# malambot na liwanag ng langit mula sa salaming pinto
 	var sky := OmniLight3D.new()
 	sky.light_color = Color(0.78, 0.86, 1.0)
@@ -591,9 +591,18 @@ func dawn() -> void:
 	var env := world_env.environment
 	_night_env = [env.background_color, env.background_energy_multiplier, env.ambient_light_color]
 	env.background_color = Color(0.95, 0.86, 0.78)
-	env.background_energy_multiplier = 1.4
-	env.ambient_light_color = Color(0.5, 0.5, 0.55)
-	Settings.ambient = 1.8
+	env.background_energy_multiplier = 1.5
+	# hamog sa labas lang: nagsisimula sa pinto at nagiging purong liwanag sa malayo
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 9.0
+	env.fog_depth_end = 26.0
+	env.fog_depth_curve = 0.8
+	env.fog_light_color = Color(1.0, 0.9, 0.78)
+	env.fog_light_energy = 1.5
+	env.fog_sky_affect = 0.0
+	env.ambient_light_color = Color(0.56, 0.5, 0.46)
+	Settings.ambient = 1.25
 	hotel.part("Ulan").visible = false
 
 ## Ibinabalik ang gabi pagkatapos ng dawn().
@@ -602,6 +611,7 @@ func nightfall() -> void:
 	env.background_color = _night_env[0]
 	env.background_energy_multiplier = _night_env[1]
 	env.ambient_light_color = _night_env[2]
+	env.fog_enabled = false
 	(hotel.part("Araw") as Light3D).visible = false
 	hotel.get_node("LiwanagNgLangit").free()
 

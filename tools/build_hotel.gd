@@ -868,6 +868,7 @@ func d106() -> void:
 	box("Card", Vector3(0.006, -0.06, 0), Vector3(0.004, 0.092, 0.06), "plastic_white", 0, 0.001, false)
 	box("Guhit", Vector3(0.0085, -0.034, 0), Vector3(0.001, 0.02, 0.06), "navy_fabric", 0, 0.0, false)
 	box("Litrato", Vector3(0.0085, -0.066, -0.013), Vector3(0.001, 0.03, 0.024), "grey_metal", 0, 0.0, false)
+	omni(Vector3(0.22, 0.12, 0), Color(0.9, 0.95, 1.0), 0.35, 0.9)
 	at.visible = false
 	at = R
 	use("my_id", "Kunin ang ID", Vector3(6.1, 1.02, -15.9), Vector3(0.16, 0.4, 0.3), false)
