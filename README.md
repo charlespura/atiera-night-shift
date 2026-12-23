@@ -57,8 +57,21 @@ The game is in **English and Filipino**. Switch on the title screen or in Settin
 | `scenes/hotel.tscn` | The hotel. Open it in the editor to move things around. |
 | `tools/` | Scripts that generated the hotel, textures, models, and sounds |
 | `tests/playthrough.gd` | A robot that plays the whole night |
+| `site/` | The landing page |
 
 `tools/build_hotel.gd` overwrites `scenes/hotel.tscn`. Once you edit the hotel by hand in Godot, don't run it again.
+
+## Landing page
+
+`site/` is the landing page: React, TypeScript, and Vite, in English and Filipino. Its photos, camera feeds, and trailer are captured from the game with `tools/capture.gd`.
+
+```bash
+cd site
+npm install
+npm run dev
+```
+
+All of its text is in `site/src/content.ts`. To publish a new version of the game, run **Release** in the Actions tab, then update the version in `site/src/lib/release.ts`.
 
 ## Test it
 
