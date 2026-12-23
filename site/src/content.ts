@@ -193,7 +193,7 @@ const en: Content = {
   morning: {
     title: 'How it was made',
     body: [
-      'I’m Charles Pura, a full-stack developer from Quezon City. Night Shift is my first game. I made it in Godot 4.8, working with Claude. Every picture on this page was taken inside the game.',
+      'I’m Charles Pura, a full-stack developer from Quezon City. Night Shift is my first game. The idea and the direction are mine, and it’s built in Godot 4.8. Every picture on this page was taken inside the game.',
       'Two of my earlier projects ended up inside the hotel.',
     ],
     projects: [
@@ -321,7 +321,7 @@ const fil: Content = {
   morning: {
     title: 'Paano ito ginawa',
     body: [
-      'Ako si Charles Pura, full-stack developer mula sa Quezon City. Ito ang una kong game. Ginawa ko ito sa Godot 4.8, kasama si Claude. Lahat ng larawan sa page na ito ay kinuha sa loob mismo ng laro.',
+      'Ako si Charles Pura, full-stack developer mula sa Quezon City. Ito ang una kong game. Akin ang ideya at direksiyon nito, at binuo ito sa Godot 4.8. Lahat ng larawan sa page na ito ay kinuha sa loob mismo ng laro.',
       'Dalawa sa mga nauna kong project ang napunta sa loob ng hotel.',
     ],
     projects: [

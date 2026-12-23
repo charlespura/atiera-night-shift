@@ -1,12 +1,10 @@
 # Builds the phone versions: the Android APK and the Xcode project for iPhone.
 # The results go to a draft release named phone-test, which only people with access to the repo can see.
-# Runs from the Actions tab, or when a commit on the mobile branch has [build] in its message.
+# Run it from the Actions tab: Mobile > Run workflow.
 name: Mobile
 
 on:
   workflow_dispatch:
-  push:
-    branches: [mobile]
 
 permissions:
   contents: write
@@ -17,7 +15,6 @@ env:
 
 jobs:
   android:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -71,7 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view phone-test > /dev/null 2>&1 || gh release create phone-test --draft --prerelease --target mobile --title "Phone test build" --notes "Test build for Android and iPhone. Not the final release."
+          gh release view phone-test > /dev/null 2>&1 || gh release create phone-test --draft --prerelease --target main --title "Phone test build" --notes "Test build for Android and iPhone. Not the final release."
           gh release upload phone-test build/android/ATIERA_Night_Shift.apk build/ATIERA_Night_Shift_iPhone_Xcode.zip --clobber
 
       - name: Build a copy for the emulator
