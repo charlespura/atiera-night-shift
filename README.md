@@ -25,7 +25,7 @@ It grew out of two of my other projects:
 
 **Mac:** unzip `ATIERA_Night_Shift_Mac.zip`, drag the app into Applications, and open it. If macOS blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
-**Android (test build):** install `ATIERA_Night_Shift.apk`. It needs Android 10 or newer and a 64-bit phone; 6 GB of memory or more is best. See [Phone version](#phone-version).
+**Android:** coming soon. The phone version works and is still being tested. It will need Android 10 or newer and a 64-bit phone. See [Phone version](#phone-version).
 
 The game has three nights and two endings. Each night opens when you finish the one before it, and your progress is saved.
 
