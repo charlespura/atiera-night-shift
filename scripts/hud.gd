@@ -158,6 +158,12 @@ func _fit_phone() -> void:
 	_sub.offset_right = w * 0.5 - 356 - m[2]
 	_sub.offset_top = -150
 	_sub.offset_bottom = -36
+	if overlay == "cctv":
+		# nasa ibaba ng larawan ang bilang ng tao at ang babala
+		_sub.offset_left = -w * 0.5 + m[0] + 60
+		_sub.offset_right = w * 0.5 - m[2] - _cam_side(w, m) - 60
+		_sub.offset_top = -224
+		_sub.offset_bottom = -96
 	_close.offset_left = -96 - m[2]
 	_close.offset_right = -14 - m[2]
 	_fit_cctv(w, m)
@@ -473,8 +479,11 @@ func _build_cctv() -> void:
 	_cctv_box.visible = false
 
 ## Larawan sa kaliwa, mga button ng camera sa kanan.
+func _cam_side(w: float, m: Array[float]) -> float:
+	return clampf(w - m[0] - m[2] - 1280.0, 210.0, 330.0)
+
 func _fit_cctv(w: float, m: Array[float]) -> void:
-	var side := clampf(w - m[0] - m[2] - 1280.0, 210.0, 330.0)
+	var side := _cam_side(w, m)
 	_cctv_feed.offset_left = m[0]
 	_cctv_feed.offset_right = -side - m[2]
 	var n := _cams.get_child_count()
@@ -527,6 +536,7 @@ func close_overlay() -> void:
 	if Settings.mobile:
 		get_viewport().disable_3d = false
 		_pms_phone(false)
+		_fit_phone()
 	pms_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	cctv.focus = -1
 	playing(true)
@@ -539,7 +549,8 @@ func show_cam(i: int) -> void:
 	_cctv_feed.texture = cctv.views[i].get_texture()
 	if _cams:
 		for k in _cams.get_child_count():
-			_cams.get_child(k).add_theme_color_override("font_color", GOLD if k == i else Color(1, 1, 1, 0.6))
+			for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+				_cams.get_child(k).add_theme_color_override(c, GOLD if k == i else Color(1, 1, 1, 0.6))
 	Sfx.play("click", -2.0, 0.8)
 	cam_changed.emit(i)
 

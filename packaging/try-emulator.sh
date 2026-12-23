@@ -6,6 +6,12 @@ adb install -r "$out/night-shift.apk" || exit 1
 rm "$out/night-shift.apk"
 # a freshly started emulator is still setting itself up and would restart the app
 sleep 75
+# no system pop-ups over the game, and a small screen because the emulator has no graphics card
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
+adb shell wm size 540x1200
+adb shell wm density 210
+sleep 5
 adb logcat -c
 open() { adb shell am start -n $app/com.godot.game.GodotAppLauncher > /dev/null; }
 open
@@ -15,8 +21,7 @@ shot() { adb exec-out screencap -p > "$out/$1.png"; echo "picture $1  alive: $(a
 sleep 70; shot 1
 sleep 30; shot 2
 # "Start your shift" on the title screen
-size=$(adb shell dumpsys window displays | grep -oE 'cur=[0-9]+x[0-9]+' | head -1 | tr -d 'cur=')
-w=${size%x*}; h=${size#*x}
+w=1200; h=540
 echo "screen $w x $h"
 k=$((h * 1000 / 720))
 adb shell input tap $((200 * k / 1000)) $((h / 2 - 95 * k / 1000))
