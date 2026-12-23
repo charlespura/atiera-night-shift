@@ -3,14 +3,14 @@ Unicode true
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 !define APP "ATIERA Night Shift"
-!define VER "0.2.0"
+!define VER "0.1.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ATIERANightShift"
 
 Name "${APP}"
 OutFile "..\build\ATIERA_Night_Shift_Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APP}"
 RequestExecutionLevel user   ; hindi kailangan ng admin password
-VIProductVersion "0.2.0.0"
+VIProductVersion "0.1.0.0"
 VIAddVersionKey "ProductName" "${APP}"
 VIAddVersionKey "FileDescription" "${APP} Setup"
 VIAddVersionKey "CompanyName" "Charles Pura"

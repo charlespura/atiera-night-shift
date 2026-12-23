@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const REPO = 'charlespura/atiera-night-shift'
-const TAG = 'v0.2.0'
+const TAG = 'v0.1.0'
 
 export interface Build {
   url: string
